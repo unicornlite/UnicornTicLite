@@ -141,7 +141,7 @@ function renderToolMeta() {
   ]) { const d = el("div"); d.append(el("dt", label), el("dd", value)); meta.append(d); }
 }
 
-async function convertTool({ suffix, width, height, duration, video = {}, audio, trim, copy }) {
+async function convertTool({ suffix, width, height, duration, fps, video = {}, audio, trim, copy }) {
   if (!toolFile || !toolInfo) return toolError("toolNeedVideo");
   if (toolInfo.duration > 180.5) return toolError("toolErrorLong", { detik: toolInfo.duration });
   if (typeof VideoEncoder === "undefined") return toolError("enhanceErrorUnsupported");
@@ -181,7 +181,7 @@ async function convertTool({ suffix, width, height, duration, video = {}, audio,
     const a = $("toolDownload"); a.href = toolBlobUrl;
     a.download = toolFile.name.replace(/\.(mp4|mov)$/i, "") + suffix + ".mp4";
     toolResultInfo = { width: width || info.width, height: height || info.height,
-      duration: duration ?? info.duration, fps: info.fps ? Math.min(info.fps, video.forceTranscode ? 60 : info.fps) : null,
+      duration: duration ?? info.duration, fps: fps || (info.fps ? Math.min(info.fps, video.forceTranscode ? 60 : info.fps) : null),
       size: target.buffer.byteLength, hasAudio: !!audioTrack };
     $("toolWorking").classList.add("hidden"); $("toolResult").classList.remove("hidden"); renderToolMeta();
   } catch (e) {
@@ -271,15 +271,15 @@ $("whatsappMake").onclick = async () => {
   if (!toolInfo) return toolError("toolNeedVideo");
   if (toolInfo.duration > 60.5) return toolError("whatsappTooLong", { detik: toolInfo.duration });
   const mb2 = await import("./mediabunny.min.mjs");
-  const besar = toolInfo.duration <= 30 && Math.max(toolInfo.width, toolInfo.height) >= 1280;
+  const besar = toolInfo.duration <= 29.5;
   const width = besar ? 1080 : 720, height = besar ? 1920 : 1280;
   const suara = toolInfo.hasAudio ? 128000 : 0;
   const laju = Math.max(700000, Math.min(8000000,
     Math.floor(14500000 * 8 / Math.max(1, toolInfo.duration)) - suara - 50000));
-  convertTool({ suffix: "-status-whatsapp", width, height, copy: false,
+  convertTool({ suffix: "-status-whatsapp", width, height, fps: 30, copy: false,
     video: { width, height, fit: "cover", forceTranscode: true,
       quality: new mb2.Quality({ bitrate: laju, bitrateMode: "constant" }),
-      ...(toolInfo.fps && toolInfo.fps > 30.5 ? { frameRate: 30 } : {}) },
+      frameRate: 30 },
     ...(toolInfo.hasAudio ? { audio: { codec: "aac", forceTranscode: true,
       quality: new mb2.Quality({ bitrate: 128000, bitrateMode: "constant" }) } } : {}) });
 };
