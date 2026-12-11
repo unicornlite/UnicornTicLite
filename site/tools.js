@@ -272,14 +272,15 @@ $("whatsappMake").onclick = async () => {
   if (toolInfo.duration > 60.5) return toolError("whatsappTooLong", { detik: toolInfo.duration });
   const mb2 = await import("./mediabunny.min.mjs");
   const besar = toolInfo.duration <= 29.5;
+  const fps = Math.max(30, Math.min(60, Math.round(toolInfo.fps || 30)));
   const width = besar ? 1080 : 720, height = besar ? 1920 : 1280;
   const suara = toolInfo.hasAudio ? 128000 : 0;
   const laju = Math.max(700000, Math.min(8000000,
     Math.floor(14500000 * 8 / Math.max(1, toolInfo.duration)) - suara - 50000));
-  convertTool({ suffix: "-status-whatsapp", width, height, fps: 30, copy: false,
+  convertTool({ suffix: "-status-whatsapp", width, height, fps, copy: false,
     video: { width, height, fit: "cover", forceTranscode: true,
       quality: new mb2.Quality({ bitrate: laju, bitrateMode: "constant" }),
-      frameRate: 30 },
+      frameRate: fps },
     ...(toolInfo.hasAudio ? { audio: { codec: "aac", forceTranscode: true,
       quality: new mb2.Quality({ bitrate: 128000, bitrateMode: "constant" }) } } : {}) });
 };

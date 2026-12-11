@@ -379,9 +379,15 @@
       tryAgain: "Coba Lagi",
       toolWhatsapp: "Status WhatsApp",
       toolWhatsappTitle: "Status WhatsApp",
-      toolWhatsappText: "Buat video tegak paling lama 60 detik, dengan suara dan ukuran dijaga di bawah sekitar 16 MB. Hasilnya dibuat supaya tidak terlalu rusak saat masuk WhatsApp, tetapi WhatsApp tetap bisa mengecilkan kualitasnya.",
+      toolWhatsappText: "Buat video tegak paling lama 60 detik, dengan suara, gerakan dipertahankan sampai 60 FPS bila video aslinya 60 FPS, dan ukuran dijaga di bawah sekitar 16 MB. Hasilnya dibuat supaya tidak terlalu rusak saat masuk WhatsApp, tetapi WhatsApp tetap bisa mengecilkan kualitasnya.",
       whatsappMake: "Buat Status WhatsApp",
       whatsappTooLong: "Video ini {value} detik. Status WhatsApp di alat ini paling lama 60 detik. Potong dulu dengan alat Potong Video, lalu coba lagi.",
+      whatsappGuideTitle: "Cara Pasang ke Status",
+      whatsappGuide1: "Kirim hasil video ke chat diri sendiri di WhatsApp.",
+      whatsappGuide2: "Saat mengirim, pilih HD bila pilihan itu muncul.",
+      whatsappGuide3: "Teruskan video dari chat diri sendiri ke Status Saya.",
+      whatsappGuide4: "Jangan unggah langsung dari tombol Status.",
+      whatsappGuideNote: "Cara ini membantu menjaga hasil, tetapi WhatsApp tetap bisa mengecilkan kualitas atau menurunkan FPS. Jadi 60 FPS tidak bisa dijamin.",
     },
     en: {
       documentTitle: "UnicornTicLite | Video Preparation and TikTok Analytics",
@@ -757,9 +763,15 @@
       tryAgain: "Try Again",
       toolWhatsapp: "WhatsApp Status",
       toolWhatsappTitle: "WhatsApp Status",
-      toolWhatsappText: "Make an upright video up to 60 seconds, with sound and the size kept below about 16 MB. It is made so it does not lose too much quality in WhatsApp, but WhatsApp may still reduce its quality.",
+      toolWhatsappText: "Make an upright video up to 60 seconds, with sound, movement kept up to 60 FPS when the original is 60 FPS, and the size kept below about 16 MB. It is made so it does not lose too much quality in WhatsApp, but WhatsApp may still reduce its quality.",
       whatsappMake: "Make WhatsApp Status",
       whatsappTooLong: "This video is {value} seconds long. WhatsApp Status in this tool is limited to 60 seconds. Trim it first with Trim Video, then try again.",
+      whatsappGuideTitle: "How to Post It to Status",
+      whatsappGuide1: "Send the finished video to a chat with yourself in WhatsApp.",
+      whatsappGuide2: "Choose HD when sending if that choice appears.",
+      whatsappGuide3: "Forward the video from your own chat to My Status.",
+      whatsappGuide4: "Do not upload it directly from the Status button.",
+      whatsappGuideNote: "This helps protect the result, but WhatsApp may still reduce quality or FPS. So 60 FPS cannot be guaranteed.",
     }
   };
 });
