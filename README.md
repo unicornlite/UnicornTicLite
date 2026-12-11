@@ -47,26 +47,7 @@ saat fitur ini dipakai; lisensinya ada di `site/mediabunny-LICENSE.txt`.
 
 ## AI Video dan Foto
 
-Penjernih dan pembesar gambar dengan model AI sungguhan yang berjalan di HP
-atau PC pengguna. Video dan foto tidak dikirim ke server. Pilihan **Cepat**
-memakai PULSE 2x (MIT), sedangkan **Kualitas Terbaik** memakai Real-ESRGAN
-general x4 v3 (BSD-3-Clause). Keduanya dijalankan ONNX Runtime Web 1.23.2
-(MIT), memakai kartu grafis bila browser mendukungnya dan prosesor sebagai
-cadangan. Runtime dan model hanya diunduh saat fitur dipakai; hash model
-diperiksa sebelum dijalankan. Sumber dan lisensi lengkap ada di
-`site/ai/LICENSES.txt`.
-
-Hasil bisa 720p, 1080p, atau dua kali ukuran asli dengan batas aman. Video
-MP4 atau MOV dibatasi 60 detik dan 200 MB, diproses satu gambar demi satu
-gambar dan per bagian, suara asli dibawa, lalu ditulis sebagai MP4. Foto JPG,
-PNG, atau WebP dibatasi 25 MB, ditampilkan sebelum dan sesudah, lalu diunduh
-sebagai PNG. Ada progres dan tombol batal.
-
-Antarmuka memberi peringatan bahwa proses AI berat: perangkat lemah tetap
-boleh mencoba, tetapi bisa sangat lama, panas, atau kehabisan memori. AI
-menebak detail dan hasil video per gambar bisa sedikit berkedip. Gerakan tidak
-dibuat lebih mulus dan FPS tidak dinaikkan; video di atas 60 FPS hasilnya
-paling tinggi 60 FPS.
+Ditunda atas keputusan pengguna. Tidak ada tombol AI di web saat ini.
 
 ## Alat Video
 

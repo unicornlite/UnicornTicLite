@@ -162,7 +162,6 @@
   <div class="tabs" role="tablist">
     <button id="tabSiap" role="tab" aria-selected="true" type="button" data-i18n="prepareTab"></button>
     <button id="tabJernih" role="tab" aria-selected="false" type="button" data-i18n="enhanceTab"></button>
-    <button id="tabAi" role="tab" aria-selected="false" type="button" data-i18n="aiTab"></button>
     <button id="tabAlat" role="tab" aria-selected="false" type="button" data-i18n="toolsTab"></button>
     <button id="tabAnalitik" role="tab" aria-selected="false" type="button" data-i18n="analyticsTab"></button>
   </div>
@@ -249,60 +248,6 @@
       <p data-i18n="enhanceExpectText"></p>
     </section>
   </div>
-
-  <div id="panelAi" class="hidden">
-    <p data-i18n="aiIntro"></p>
-    <div class="peringatan">
-      <h2 data-i18n="aiWarningTitle"></h2>
-      <p data-i18n="aiWarningText"></p>
-    </div>
-    <h3 data-i18n="aiModelTitle"></h3>
-    <div class="cara">
-      <label><input type="radio" name="aiModel" value="cepat" checked><b style="display:inline" data-i18n="aiFastName"></b>
-        <span data-i18n="aiFastText"></span></label>
-      <label><input type="radio" name="aiModel" value="kualitas"><b style="display:inline" data-i18n="aiQualityName"></b>
-        <span data-i18n="aiQualityText"></span></label>
-    </div>
-    <h3 data-i18n="enhanceSizeTitle"></h3>
-    <div class="cara">
-      <label><input type="radio" name="aiUkuran" value="720"><b style="display:inline">720p</b>
-        <span data-i18n="aiSize720Text"></span></label>
-      <label><input type="radio" name="aiUkuran" value="1080" checked><b style="display:inline">1080p</b>
-        <span data-i18n="aiSize1080Text"></span></label>
-      <label><input type="radio" name="aiUkuran" value="2x"><b style="display:inline" data-i18n="aiDoubleName"></b>
-        <span data-i18n="aiDoubleText"></span></label>
-    </div>
-    <div id="dropAi" class="dropzone" role="button" tabindex="0" data-i18n-aria="aiChooseLabel">
-      <div class="big" data-i18n="aiDropTitle"></div>
-      <div class="small" data-i18n="aiDropText"></div>
-    </div>
-    <input id="fileAi" type="file" accept="video/mp4,video/quicktime,image/jpeg,image/png,image/webp,.mp4,.mov,.jpg,.jpeg,.png,.webp" class="hidden">
-    <div id="aiWorking" class="card hidden">
-      <div class="status" id="aiWorkingText"></div>
-      <div class="bar determinate"><i id="aiBar"></i></div>
-      <p class="kecil" data-i18n="enhanceKeepOpen"></p>
-      <div class="row"><button id="aiCancel" class="ghost" type="button" data-i18n="cancel"></button></div>
-    </div>
-    <div id="aiResult" class="card hidden">
-      <div class="status" data-i18n="aiResultTitle"></div>
-      <video id="aiPreview" class="pratinjau hidden" controls playsinline></video>
-      <div id="aiCompare" class="banding hidden">
-        <figure><img id="aiBefore" alt=""><figcaption data-i18n="aiBefore"></figcaption></figure>
-        <figure><img id="aiAfter" alt=""><figcaption data-i18n="aiAfter"></figcaption></figure>
-      </div>
-      <dl id="aiMeta"></dl>
-      <div class="row"><a id="aiDownload" class="btn" href="#" data-i18n="download"></a>
-      <button id="aiAgain" class="ghost" type="button" data-i18n="anotherFile"></button></div>
-    </div>
-    <div id="aiFail" class="card error hidden"><div class="status" data-i18n="failTitle"></div><p id="aiFailText"></p>
-      <div class="row"><button id="aiTryAgain" type="button" data-i18n="tryAgain"></button><button id="aiRetry" class="ghost" type="button" data-i18n="chooseAnother"></button></div></div>
-    <section class="note">
-      <h2 data-i18n="enhanceExpectTitle"></h2>
-      <p data-i18n="aiExpectText"></p>
-      <p class="kecil"><a href="ai/LICENSES.txt" data-i18n="aiLicenses"></a></p>
-    </section>
-  </div>
-
 
   <div id="panelAlat" class="hidden">
     <p data-i18n="toolsIntro"></p>
