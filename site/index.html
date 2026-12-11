@@ -83,6 +83,18 @@
   details summary::after { content:"+"; color:var(--muted); font-size:18px; }
   details[open] summary::after { content:"-"; }
   details .isi { padding:0 2px 14px; }
+  sakuga-accordion { margin-top:14px; }
+  sakuga-accordion .isi { padding:14px 16px 16px; }
+  .skrow { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; margin:14px 0; }
+  .skbox { margin:16px 0; } .skbox > b { display:block; margin-bottom:8px; }
+  #skTabs { overflow-x:auto; padding:8px 2px 14px; }
+  .tabs, .language { display:none !important; }
+  sakuga-toggle { margin:0 10px !important; }
+  sakuga-tooltip { margin-top:0 !important; }
+  sakuga-dropzone { display:block; text-align:center; }
+  sakuga-input { --sk-input-width:100%; flex:1; }
+  sakuga-composer, sakuga-select, sakuga-sortable, sakuga-notify-stack { width:100% !important; max-width:360px; }
+  sakuga-copy { display:block; margin:12px 0; overflow-x:auto; }
   .kutipan { color:var(--text); background:#1a1a1a; border-left:3px solid #f2f2f2;
     border-radius:8px; padding:12px 14px; margin:14px 0 0; overflow-wrap:anywhere; }
   .musik-baris { display:flex; gap:10px; margin:14px 0 0; overflow-wrap:anywhere; }
@@ -222,7 +234,7 @@
 <main>
   <div class="topbar">
     <div class="brand">UnicornTicLite</div>
-    <div class="language" role="group" aria-label="Pilihan bahasa" data-i18n-aria="languageLabel">
+    <span id="skLang"></span><span id="skTip"></span><div class="language" role="group" aria-label="Pilihan bahasa" data-i18n-aria="languageLabel">
       <button id="langId" type="button" aria-pressed="true">ID</button>
       <button id="langEn" type="button" aria-pressed="false">EN</button>
     </div>
@@ -230,7 +242,7 @@
   <h1 data-i18n-html="heroTitle"></h1>
   <p class="sub" data-i18n-html="heroText"></p>
 
-  <div class="tabs" role="tablist">
+  <div id="skTabs"></div><div class="skrow" id="skQuick"></div><div class="tabs" role="tablist">
     <sakuga-button id="tabSiap" role="tab" aria-selected="true" type="button" data-i18n="prepareTab" variant="secondary"></sakuga-button>
     <sakuga-button id="tabJernih" role="tab" aria-selected="false" type="button" data-i18n="enhanceTab" variant="secondary"></sakuga-button>
     <sakuga-button id="tabAlat" role="tab" aria-selected="false" type="button" data-i18n="toolsTab" variant="secondary"></sakuga-button>
@@ -244,7 +256,7 @@
       <label><input type="radio" name="cara" value="1"><b style="display:inline" data-i18n="audioName"></b>
         <span data-i18n="audioText"></span></label>
     </div>
-    <div id="drop" role="button" tabindex="0" data-i18n-aria="chooseFileLabel">
+    <div id="skMethod"></div><div id="skDrop"></div><div id="drop" class="hidden" role="button" tabindex="0" data-i18n-aria="chooseFileLabel">
       <div class="big" data-i18n="dropTitle"></div>
       <div class="small" data-i18n="dropText"></div>
     </div>
@@ -255,7 +267,7 @@
       <dl id="meta"></dl>
       <div class="row"><a id="download" class="btn" href="#" data-i18n="download"></a>
       <sakuga-button id="again" class="ghost" type="button" data-i18n="anotherFile" variant="secondary"></sakuga-button></div>
-      <div class="row"><a class="btn ghost" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener" data-i18n="openStudio"></a></div>
+      <div id="skStar"></div><div class="row"><a class="btn ghost" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener" data-i18n="openStudio"></a></div>
     </div>
     <div id="fail" class="card error hidden"><div class="status" data-i18n="failTitle"></div><p id="failText"></p>
       <sakuga-button id="retry" class="ghost" type="button" data-i18n="chooseAnother" variant="secondary"></sakuga-button></div>
@@ -294,7 +306,7 @@
       <label><input type="radio" name="jernihUkuran" value="1080"><b style="display:inline">1080p</b>
         <span data-i18n="size1080Text"></span></label>
     </div>
-    <div id="dropJernih" class="dropzone" role="button" tabindex="0" data-i18n-aria="enhanceChooseLabel">
+    <div class="skbox" id="skDial"></div><div id="skSize"></div><div id="dropJernih" class="dropzone" role="button" tabindex="0" data-i18n-aria="enhanceChooseLabel">
       <div class="big" data-i18n="enhanceDropTitle"></div>
       <div class="small" data-i18n="enhanceDropText"></div>
     </div>
@@ -308,7 +320,7 @@
     <div id="jernihResult" class="card hidden">
       <div class="status" data-i18n="enhanceResultTitle"></div>
       <video id="jernihPreview" class="pratinjau" controls playsinline></video>
-      <dl id="jernihMeta"></dl>
+      <dl id="jernihMeta"></dl><div id="skRating"></div>
       <div class="row"><a id="jernihDownload" class="btn" href="#" data-i18n="download"></a>
       <sakuga-button id="jernihAgain" class="ghost" type="button" data-i18n="anotherFile" variant="secondary"></sakuga-button></div>
     </div>
@@ -322,7 +334,7 @@
 
   <div id="panelAlat" class="hidden">
     <p data-i18n="toolsIntro"></p>
-    <div class="toolgrid" id="toolButtons">
+    <div class="skbox" id="skOrder"></div><div class="toolgrid" id="toolButtons">
       <sakuga-button type="button" data-tool="check" aria-pressed="true" data-i18n="toolCheck" variant="secondary"></sakuga-button>
       <sakuga-button type="button" data-tool="cover" aria-pressed="false" data-i18n="toolCover" variant="secondary"></sakuga-button>
       <sakuga-button type="button" data-tool="resize" aria-pressed="false" data-i18n="toolResize" variant="secondary"></sakuga-button>
@@ -344,7 +356,7 @@
       <div class="row"><sakuga-button id="coverGet" type="button" data-i18n="coverGet"></sakuga-button></div>
       <p id="coverChooseText" class="kecil hidden" data-i18n="coverChoose"></p><div id="coverGrid" class="covers"></div>
       <label class="field"><span data-i18n="coverTextLabel"></span><input id="coverWords" maxlength="90" data-i18n-placeholder="coverTextPlaceholder"></label>
-      <div class="row"><sakuga-button id="coverMake" type="button" data-i18n="coverMake"></sakuga-button></div>
+      <div class="skbox" id="skSwipe"></div><div class="skbox" id="skOtp"></div><div class="row"><sakuga-button id="coverMake" type="button" data-i18n="coverMake"></sakuga-button></div>
       <canvas id="coverPreview" class="hidden" width="1080" height="1920"></canvas>
       <div class="row"><a id="coverDownload" class="btn hidden" href="#" data-i18n="toolDownloadCover"></a></div>
     </div>
@@ -358,7 +370,7 @@
       <div class="twocol">
         <label class="field"><span data-i18n="trimStart"></span><input id="trimStart" type="number" min="0" step="0.1" value="0"></label>
         <label class="field"><span data-i18n="trimEnd"></span><input id="trimEnd" type="number" min="0" step="0.1" value="10"></label>
-      </div><sakuga-button id="trimMake" type="button" data-i18n="toolMake"></sakuga-button>
+      </div><div class="skbox" id="skSlider"></div><sakuga-button id="trimMake" type="button" data-i18n="toolMake"></sakuga-button>
     </div>
     <div id="toolSound" class="toolsection hidden"><sakuga-button id="soundMake" type="button" data-i18n="soundMake"></sakuga-button></div>
     <div id="toolWhatsapp" class="toolsection hidden">
@@ -374,7 +386,7 @@
         <option value="Casual" data-i18n="captionCasual"></option><option value="Sell" data-i18n="captionSell"></option>
         <option value="Learn" data-i18n="captionLearn"></option><option value="Funny" data-i18n="captionFunny"></option>
       </select></label>
-      <sakuga-button id="captionMake" type="button" data-i18n="captionMake"></sakuga-button><div id="captionResults"></div>
+      <div class="skbox" id="skCaption"></div><sakuga-button id="captionMake" type="button" data-i18n="captionMake"></sakuga-button><div id="captionResults"></div>
     </div>
     <div id="toolWorking" class="card hidden"><div class="status" id="toolWorkingText"></div><sakuga-progress id="toolBar"></sakuga-progress>
       <p class="kecil" data-i18n="enhanceKeepOpen"></p><div class="row"><sakuga-button id="toolCancel" class="ghost" type="button" data-i18n="cancel" variant="secondary"></sakuga-button></div></div>
@@ -389,7 +401,7 @@
       <sakuga-button id="analyticsOne" type="button" aria-pressed="true" data-i18n="analyticsOne" variant="secondary"></sakuga-button>
       <sakuga-button id="analyticsCompare" type="button" aria-pressed="false" data-i18n="analyticsCompare" variant="secondary"></sakuga-button>
     </div>
-    <form id="formAnalitik">
+    <div class="skrow" id="skStatus"></div><form id="formAnalitik">
       <div class="tautan"><input id="tautan" type="text" inputmode="url" autocomplete="off"
         data-i18n-placeholder="analyticsPlaceholder" data-i18n-aria="analyticsInputLabel">
       <sakuga-button type="submit" id="tombolAnalitik" data-i18n="analyze"></sakuga-button></div>
@@ -398,19 +410,47 @@
     </form>
     <p class="kecil" data-i18n="analyticsPrivacy"></p>
     <div id="analitikStatus" class="card hidden"><div class="status" id="analitikStatusText"></div><div class="bar" id="analitikBar"><i></i></div></div>
-    <div id="analitikHasil"></div>
+    <div class="skbox" id="skPull"></div><div id="analitikHasil"></div>
   </div>
 
-  <footer data-i18n="footer"></footer>
+  <div class="skrow" id="skBottom"></div><footer data-i18n="footer"></footer>
 </main>
 <sakuga-toast id="sakugaToast"></sakuga-toast>
 <script type="importmap">{"imports":{"mediabunny":"./mediabunny.min.mjs"}}</script>
 <script src="sakuga/button.js"></script>
+<script src="sakuga/accordion.js"></script>
+<script src="sakuga/agent-status.js"></script>
+<script src="sakuga/checkbox.js"></script>
+<script src="sakuga/command.js"></script>
+<script src="sakuga/composer.js"></script>
+<script src="sakuga/copy.js"></script>
+<script src="sakuga/dial.js"></script>
+<script src="sakuga/dialog.js"></script>
+<script src="sakuga/dropzone.js"></script>
+<script src="sakuga/hold-button.js"></script>
+<script src="sakuga/input.js"></script>
+<script src="sakuga/notify-stack.js"></script>
+<script src="sakuga/otp.js"></script>
+<script src="sakuga/popover.js"></script>
 <script src="sakuga/progress.js"></script>
+<script src="sakuga/pull-refresh.js"></script>
+<script src="sakuga/radio.js"></script>
+<script src="sakuga/rating.js"></script>
+<script src="sakuga/segmented.js"></script>
+<script src="sakuga/select.js"></script>
+<script src="sakuga/slider.js"></script>
+<script src="sakuga/sortable.js"></script>
+<script src="sakuga/star-rating.js"></script>
+<script src="sakuga/stepper.js"></script>
+<script src="sakuga/swipe-deck.js"></script>
+<script src="sakuga/tabs.js"></script>
 <script src="sakuga/toast.js"></script>
+<script src="sakuga/toggle.js"></script>
+<script src="sakuga/tooltip.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 <script src="tools.js"></script>
 <script src="sakuga-glue.js"></script>
+<script src="sakuga-ui.js"></script>
 </body>
 </html>

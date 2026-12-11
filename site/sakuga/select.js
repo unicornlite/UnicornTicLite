@@ -1,0 +1,169 @@
+// Sakuga VFX select asli (MIT, lihat LICENSE); inti bersama dari button.js, tombol demo disembunyikan.
+// Sakuga Select Dropdown: click slices the seam beneath the trigger with a pink katana crescent (シュパッ!),
+// options cascade down on staggered key-animation smear frames (パタパタ), and picking snaps shut with a smoke-ring clap (パチン!).
+(() => {
+function component(fx) {
+const { Spring, later, at, esc, squashy, seamSlash, shards, puff, lines, ticks, ring, donut, sfx, hollow } = fx;
+
+class SakugaSelect extends fx.Base {
+  static delegates = true;
+  static formAssociated = true;
+  static fromChildren = true;
+  static observedAttributes = ['value', 'placeholder'];
+  static css = `
+    :host { display: inline-block; position: relative; min-width: 196px; }
+    .sel { position: relative; width: 100%; }
+    .trig { position: relative; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 18px; border: var(--sk-bw) solid var(--sk-ink); border-radius: 999px; background: var(--sk-card); color: var(--sk-ink); font: 800 16px/1.1 -apple-system, "Segoe UI", system-ui, sans-serif; box-shadow: 5px 6px 0 var(--sk-soft); cursor: pointer; user-select: none; will-change: transform; }
+    .chev { width: 12px; height: 12px; fill: var(--sk-ink); transition: transform .18s cubic-bezier(.3,1.6,.5,1); }
+    .sel.open .chev { transform: rotate(180deg); }
+    .menu { position: relative; margin-top: 8px; border: var(--sk-bw) solid var(--sk-ink); border-radius: 14px; background: var(--sk-card); box-shadow: var(--sk-sh); overflow: hidden; transform-origin: 50% 0%; }
+    .menu.closed { display: none; }
+    .opt { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 11px 16px; border: 0; border-top: 2.2px solid var(--sk-ink); background: var(--sk-card); color: var(--sk-ink); font: 700 16px/1.15 -apple-system, "Segoe UI", system-ui, sans-serif; text-align: left; cursor: pointer; will-change: transform; }
+    .opt:first-child { border-top: 0; }
+    .opt:hover, .opt:focus-visible { background: #efeeff; outline: none; }
+    .opt[aria-selected="true"] { background: var(--sk-soft); color: var(--sk-ink); }
+    .chk { width: 20px; height: 15px; fill: none; stroke: var(--sk-acc); stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.4); transition: transform .16s cubic-bezier(.3,1.8,.5,1), opacity .1s; }
+    .opt[aria-selected="true"] .chk { opacity: 1; transform: scale(1); }
+  `;
+
+  get value() { return this._val ?? ''; }
+  set value(v) { this._val = v; this.syncUI(); }
+
+  render() {
+    const opts = [...this.querySelectorAll('option')].map((o) => ({ v: o.value || o.textContent.trim(), t: o.textContent.trim() }));
+    if (!opts.length) opts.push(...['Flash', 'Pro', 'Ultra'].map((t) => ({ v: t.toLowerCase(), t })));
+    this._opts = opts;
+    const ph = esc(this.getAttribute('placeholder') || 'Choose model');
+    return `<div class="sel">
+      <button type="button" class="trig" aria-haspopup="listbox" aria-expanded="false">
+        <span class="lbl">${ph}</span>
+        <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 5 4-5z"/></svg>
+      </button>
+      <div class="menu closed" role="listbox">
+        ${opts.map((o, i) => `<button type="button" class="opt" role="option" data-v="${esc(o.v)}" data-i="${i}" aria-selected="false"><span>${esc(o.t)}</span><svg class="chk" viewBox="0 0 20 15" aria-hidden="true"><path d="M2.5 7.5l4.8 4.8L17.5 2.5"/></svg></button>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  setup() {
+    this.sel = this.$('.sel');
+    this.trig = this.$('.trig');
+    this.lbl = this.$('.lbl');
+    this.menu = this.$('.menu');
+    this.opts = this.$$('.opt');
+    this.tsq = squashy(this.trig, { low: 0.72, wide: 0.28 });
+    this.rowSprings = this.opts.map(() => new Spring(0, 380, 17));
+    this.menuSc = new Spring(1, 420, 18);
+    this.open = false;
+    this.seq = 0;
+    this._val = this.getAttribute('value') || '';
+    this.syncUI();
+
+    this.trig.addEventListener('click', () => (this.open ? this.close(true) : this.openMenu()));
+    this.trig.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!this.open) this.openMenu(); else this.opts[0]?.focus(); }
+    });
+    this.opts.forEach((btn, i) => {
+      btn.addEventListener('click', () => this.pick(btn.dataset.v, i));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); this.opts[(i + 1) % this.opts.length].focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); this.opts[(i - 1 + this.opts.length) % this.opts.length].focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); this.close(true); this.trig.focus(); }
+      });
+    });
+  }
+
+  syncUI() {
+    if (!this.opts) return;
+    const found = this._opts.find((o) => o.v === this._val);
+    this.lbl.textContent = found ? found.t : (this.getAttribute('placeholder') || 'Choose model');
+    this.opts.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === this._val)));
+    this.internals?.setFormValue(this._val);
+  }
+
+  // Beat 2 & 3: Katana Seam-Slash (シュパッ!) → Smear-Frame Cascade (パタパタ)
+  openMenu() {
+    const n = ++this.seq;
+    this.open = true;
+    this.sel.classList.add('open');
+    this.trig.setAttribute('aria-expanded', 'true');
+    this.tsq.s.x = 0.72; this.tsq.pop.x = 1.1;
+
+    const c = at(this.trig);
+    // Beat 2: Dual-arc Katana Seam-Slash (hot-pink belly crescent + wide sweeping white+lavender+pink blade arc + splinters + シュパッ!)
+    seamSlash(c.x, c.y + c.h / 2, c.w, { life: 0.135 });
+    shards(c.x - c.w * 0.42, c.y + c.h / 2 + 24, { n: 4, speed: 145, size: 5.2, dir: -2.4, arc: 1.3, life: 0.16 });
+    shards(c.x + c.w * 0.48, c.y + c.h / 2 - 4,  { n: 4, speed: 155, size: 5.2, dir: -0.5, arc: 1.3, life: 0.16 });
+    sfx('shupa', c.x + c.w * 0.20, c.y + c.h / 2 + 54, { size: 114, rot: -0.14, life: 0.135 });
+
+    // Beat 3: Staggered smear cascade 140ms after the seam slice (clean handoff with zero slash overlap!)
+    later(140, () => {
+      if (n !== this.seq || !this.open) return;
+      this.menu.classList.remove('closed');
+      this.menuSc.x = 0.62; this.menuSc.to = 1;
+      const mc = at(this.menu);
+      puff(mc.x - mc.w / 2 - 18, mc.y - mc.h / 2 - 10, { size: 10, n: 4, vx: -18, vy: -14, life: 0.34 });
+      puff(mc.x + mc.w / 2 + 16, mc.y - mc.h / 2 - 10, { size: 8.5, n: 3, vx: 18, vy: -14, life: 0.34 });
+      sfx('patapata', mc.x + mc.w / 2 + 54, mc.y + 4, { size: 98, rot: 0.08, life: 0.34, ...hollow() });
+      this.rowSprings.forEach((sp, i) => {
+        sp.x = -54; sp.v = 0; sp.to = 0;
+        later(i * 42, () => {
+          if (n !== this.seq || !this.open) return;
+          sp.v = 780;
+          const rb = at(this.opts[i]);
+          lines(rb.x, rb.y - 16, { n: 7, dir: Math.PI / 2, len: 42, spread: rb.w * 0.48, life: 0.19 });
+          if (i === this.opts.length - 1) {
+            later(55, () => {
+              const b = at(this.menu);
+              puff(b.x - b.w / 2 - 10, b.y + b.h / 2 + 4, { size: 11, n: 4, vx: -20, vy: 8, life: 0.36 });
+              puff(b.x + b.w / 2 + 10, b.y + b.h / 2 + 4, { size: 11, n: 4, vx:  20, vy: 8, life: 0.36 });
+            });
+          }
+        });
+      });
+    });
+  }
+
+  pick(val, idx) {
+    const n = ++this.seq;
+    this._val = val;
+    this.syncUI();
+    const rb = at(this.opts[idx]);
+    ticks(rb.x + rb.w / 2 + 10, rb.y, { dir: 0, n: 3, r: 4, len: 15, fan: 0.48, life: 0.42 });
+    this.emit('change', { value: val });
+    later(190, () => { if (n === this.seq) this.close(true); });
+  }
+
+  // Beat 4: Smoke-ring snap shut (パチン!)
+  close(withFx = true) {
+    if (!this.open) return;
+    this.open = false;
+    this.sel.classList.remove('open');
+    this.trig.setAttribute('aria-expanded', 'false');
+    if (withFx) {
+      const c = at(this.menu), tc = at(this.trig);
+      ring(c.x, c.y, { rx: c.w * 0.68, ry: 22, life: 0.44, w: 9 });
+      donut(tc.x, tc.y + tc.h / 2 + 18, { r: 34, vx: 0, vy: 12, tilt: 0, life: 0.65 });
+      sfx('pachin', tc.x + 12, tc.y + tc.h / 2 + 54, { size: 112, rot: -0.06, life: 0.78 });
+      this.tsq.s.x = 0.8; this.tsq.pop.x = 1.1;
+    }
+    this.menu.classList.add('closed');
+  }
+
+  frame(dt) {
+    this.tsq.step(dt);
+    const ms = this.menuSc.step(dt);
+    if (this.open && !this.menu.classList.contains('closed')) {
+      this.menu.style.transform = Math.abs(ms - 1) < 0.002 ? '' : `scaleY(${ms.toFixed(3)})`;
+      this.rowSprings.forEach((sp, i) => {
+        const y = sp.step(dt), st = 1 + Math.min(0.45, Math.abs(sp.v) * 0.00055);
+        this.opts[i].style.transform = Math.abs(y) < 0.2 && Math.abs(sp.v) < 2 ? '' : `translateY(${y.toFixed(1)}px) scale(${(1 / Math.sqrt(st)).toFixed(3)}, ${st.toFixed(3)})`;
+      });
+    }
+  }
+}
+fx.define('sakuga-select', SakugaSelect);
+}
+window.SakugaFX.registerWords({"shupa":[520,208,"M50 202C48 201 43 199 40 197C37 196 33 193 31 192C27 190 27 190 27 187C29 179 30 178 39 176C41 175 44 172 49 167C64 148 104 105 107 102C107 102 108 101 109 99C110 98 113 94 116 91C119 88 125 81 130 76C135 70 139 66 139 66C139 67 131 78 129 80C128 81 127 83 126 84C125 86 128 83 133 77C140 69 160 46 173 32C187 18 195 11 184 23C180 28 173 38 170 44C169 46 167 50 165 51C164 53 163 54 164 54C164 54 166 53 167 52C168 50 170 49 170 49C170 50 163 62 158 69C150 80 148 83 149 85C150 87 150 87 150 86C150 83 151 82 152 80C153 77 155 76 154 79C154 80 154 80 155 79C158 76 161 74 159 76C157 80 119 130 112 140C102 152 97 157 95 161C91 168 83 181 80 186C78 189 76 192 76 193C76 195 70 201 65 203C61 204 57 204 50 202ZM233 189C234 185 235 179 235 177C236 174 236 170 236 168C236 166 237 160 238 156C241 142 241 138 239 146C237 152 235 154 236 150C237 148 237 145 238 143C238 140 239 137 239 135C241 130 243 119 243 115C243 113 244 109 245 106C245 102 247 97 247 94C247 92 249 84 251 76C256 53 257 51 254 47C252 43 252 39 255 40C256 40 258 40 259 39C260 38 261 38 262 39C263 40 264 40 265 39C267 38 268 39 275 46C286 57 289 65 284 73C282 76 280 81 280 85C279 89 277 93 276 95C275 96 275 97 276 97C277 97 277 98 276 99C275 100 274 101 275 101C275 102 273 111 271 115C271 116 271 117 271 118C271 118 270 119 268 118L264 118L261 128C259 134 257 140 257 141C256 142 256 144 256 145C256 147 255 149 253 151C250 153 250 153 250 152C251 150 251 150 250 150C250 151 249 153 249 154C248 155 248 156 249 155C249 153 251 154 251 156C251 157 251 158 252 159C252 161 252 161 251 161C250 160 249 161 249 161C248 162 248 162 248 161C248 157 247 159 245 168C244 172 242 177 242 178C241 180 239 185 238 188C234 198 233 198 233 189ZM131 186C121 182 119 180 121 177C122 176 160 157 165 155C170 153 171 152 171 138L172 127L165 133L159 138L153 138C145 137 135 131 136 128C137 128 137 127 136 126C135 126 138 122 141 122C143 122 147 120 157 113C162 110 168 107 170 106C173 105 177 103 178 101C182 98 185 99 193 103C201 108 201 108 195 125C189 140 187 146 189 146C189 146 193 145 197 143C207 140 218 138 225 139C232 139 232 140 228 142C227 143 225 145 224 146C223 147 220 149 218 150C216 150 214 152 214 152C214 153 207 156 199 159C184 165 170 172 169 173C169 173 167 175 164 176C162 177 157 180 154 183C146 189 140 190 131 186ZM455 179C453 177 450 175 448 175C445 173 445 171 448 163C450 159 452 154 453 153C455 146 459 147 469 155C475 160 475 161 471 173C468 182 468 182 463 183C460 183 459 183 455 179ZM346 176C344 174 341 170 339 168C323 150 292 50 303 49C307 49 309 49 313 51C321 54 324 59 333 82C334 86 336 91 337 94C348 115 355 135 355 140C355 142 356 147 357 150C360 159 359 163 355 160C354 160 354 161 354 163C355 165 354 166 353 166C352 165 352 166 352 168C353 169 353 171 354 172C354 174 354 175 353 175C352 175 352 176 352 178C352 182 351 182 346 176ZM391 174C395 166 399 157 412 132C424 108 424 108 421 106C420 105 420 104 423 102C426 99 429 99 436 103C445 110 448 118 442 122C441 123 437 128 433 134C419 154 413 162 409 163C406 164 402 166 397 172C393 176 389 179 389 179C389 179 390 177 391 174ZM385 138C379 137 373 129 371 118C370 114 369 110 368 108C367 103 377 103 383 109C385 110 387 112 387 112C388 113 389 114 389 116C389 118 390 122 390 126C392 136 391 139 385 138ZM466 131C466 127 466 127 465 128C461 134 461 134 461 126C462 116 464 105 465 104C466 102 466 100 465 100C464 100 464 101 464 102C464 102 464 103 463 103C462 103 463 98 466 88C467 84 469 76 470 72C471 67 473 60 474 57C475 54 477 46 479 40C480 34 482 26 483 22C485 18 486 13 486 12C486 9 493 4 497 4C498 4 508 11 512 15C518 20 517 26 511 41C506 53 498 75 496 82C493 94 481 121 479 121C477 121 478 118 480 117C480 117 481 116 480 115C480 114 480 113 481 113C481 113 482 112 482 111C482 110 482 108 482 107C483 106 483 105 482 105C482 105 480 108 479 112C476 120 472 129 470 130C470 130 469 131 468 133C466 137 465 137 466 131ZM402 128C397 126 394 120 391 106C389 96 389 96 395 97C405 98 409 104 410 117C410 128 409 131 402 128ZM33 114C19 107 16 98 28 97C31 96 36 94 46 87C68 73 84 67 96 67C100 67 100 67 94 73C91 75 89 78 90 79C90 81 59 113 53 116C46 119 41 119 33 114ZM467 96C467 95 467 93 468 92C469 91 469 89 468 89C468 88 467 90 466 92C465 98 465 99 466 98C467 98 467 97 467 96ZM29 75C25 74 19 70 12 64C8 61 5 58 5 58C5 58 5 57 6 56C7 55 7 53 7 52C7 50 8 49 14 49C19 49 22 47 30 43C57 30 81 22 84 25C85 26 87 26 90 25C94 24 100 25 101 27C101 27 101 28 100 28C100 28 99 29 100 30C100 30 100 31 99 31C98 31 97 31 97 32C97 33 96 34 94 34C89 36 86 40 87 41C87 42 87 42 85 41C84 41 83 41 83 42C84 42 82 44 80 45C78 45 76 47 76 47C76 48 77 47 79 47C82 45 87 44 87 44C87 45 85 46 83 47C80 48 78 50 78 50C78 51 73 54 67 58C61 61 53 66 50 69C41 76 36 77 29 75ZM346 69C342 67 341 66 344 66C346 67 346 67 343 64C331 55 327 48 327 39C329 18 351 0 365 7C367 8 368 9 366 9C362 9 363 9 370 12C384 19 387 24 387 38C387 50 382 60 374 64C372 65 371 66 371 67C371 67 370 68 368 69C365 70 365 70 366 69C366 68 366 68 365 68C364 69 363 69 363 68C363 68 362 68 360 69C357 70 351 70 346 69ZM361 47C370 36 372 24 363 24C355 24 347 35 347 46C346 56 351 57 361 47Z"],"patapata":[520,211,"M416 206C416 205 419 200 427 187C437 169 453 133 451 132C433 121 424 106 432 101L436 99L442 101C449 104 459 109 461 112C462 113 462 113 463 111C463 110 467 100 472 88C476 78 480 68 479 68C479 68 474 69 468 71C460 74 455 75 452 75L448 75L442 83C437 91 429 101 427 101C427 101 424 103 420 106C417 109 414 112 414 111C413 111 411 112 408 114C402 118 398 120 398 118C398 118 402 110 406 101C421 69 437 32 437 28C437 21 444 22 452 29C462 39 463 41 459 51L456 56L459 56C465 54 480 51 482 51C484 51 486 50 487 49C492 44 501 48 510 59C516 65 516 69 512 74C510 78 505 88 504 92C502 98 476 148 469 160C456 181 447 194 445 193C444 192 444 192 444 193C444 194 438 198 437 197C437 196 436 196 435 197C434 198 433 199 432 199C431 199 427 201 424 203C416 207 416 207 416 206ZM180 199C198 162 208 140 208 138C208 138 206 136 204 135C199 133 187 122 184 117L183 114L181 117C180 119 175 123 175 121C175 121 176 118 178 116C183 109 181 109 176 116C171 125 168 127 167 127C167 127 164 128 162 130C157 134 155 135 157 132C159 130 157 130 154 133C150 136 149 135 152 129C154 127 155 123 155 122C156 120 157 118 158 117C159 116 160 114 160 113C160 113 161 110 163 107C164 105 165 102 165 101C164 101 164 100 165 100C165 100 166 98 167 95C168 93 171 85 174 79C177 73 180 64 182 60C183 55 186 49 187 45C189 42 190 38 190 36C190 31 190 30 194 29C198 28 201 30 210 38C218 45 218 48 213 56C211 60 209 65 210 65C210 65 213 64 217 63C221 62 228 61 233 60C238 59 242 58 243 57C247 54 252 56 258 61C270 73 272 78 265 87C261 92 259 96 244 127C237 142 236 145 230 154C227 159 225 163 225 163C225 165 214 183 210 188C207 192 207 190 210 186C213 180 212 180 207 186C205 189 203 192 202 192C202 192 199 194 196 196C194 198 190 200 188 201C187 202 184 203 182 204C176 207 176 207 180 199ZM8 197C7 197 7 196 7 194C7 193 7 192 5 193C5 193 4 193 4 192C4 189 9 158 11 150C13 144 15 133 17 124C19 115 21 104 23 98C29 71 31 57 31 49L32 41L40 42L48 42L55 50C66 61 67 66 62 77C60 80 57 89 56 96C54 104 51 112 51 114C50 117 49 121 48 124C48 126 47 130 46 132C45 134 43 139 43 141C42 144 41 147 40 147C38 147 38 148 39 148C42 150 36 163 33 162C31 162 30 161 32 160C32 159 33 157 34 154C34 152 35 148 36 146C36 143 37 141 37 141C36 141 33 148 33 149C33 149 33 151 32 152C32 154 31 155 31 156C31 156 30 158 29 161C28 163 27 165 27 166C27 168 21 180 20 180C19 180 18 182 15 188C14 191 13 193 12 193C12 193 11 193 11 194C11 195 8 198 8 197ZM126 181C116 173 109 162 104 142C101 132 96 114 91 100C89 92 79 52 79 50C79 42 87 43 97 50C108 58 108 59 118 89C122 100 127 115 129 122C132 130 135 140 136 146C137 151 139 158 140 161C141 167 141 172 140 172C140 172 139 173 138 175C138 177 138 178 137 178C136 176 134 179 135 182C136 186 132 186 126 181ZM376 181C375 179 372 175 370 172C364 164 358 151 354 138C348 119 341 95 338 85C337 80 335 70 333 64C329 48 329 47 333 45C337 44 339 44 349 51C357 56 358 60 379 120C386 141 389 159 386 171C384 178 383 179 382 177C380 175 379 176 380 180C380 185 379 185 376 181ZM216 175C219 170 219 169 218 169C218 169 216 171 215 174C214 176 212 179 212 179C211 182 214 178 216 175ZM267 174C267 171 268 165 269 160C270 152 272 142 288 80C292 65 293 60 292 56C292 50 292 49 295 50C297 51 298 51 299 50C300 48 302 49 312 58C320 65 321 72 316 87C314 92 312 101 310 106C305 127 297 147 295 147C293 147 290 151 287 158C283 166 280 170 278 170C278 169 275 171 273 174C268 180 267 180 267 174ZM222 164C225 158 224 158 221 163C218 167 218 168 219 168C220 168 221 166 222 164ZM220 111C226 98 234 79 234 78C233 78 230 79 226 81C211 86 208 87 204 86L200 85L196 92C195 96 193 99 192 99C191 99 191 100 192 100C192 101 191 102 190 103C187 106 188 107 192 108C196 108 206 111 212 115C217 119 217 119 220 111ZM127 67C123 66 122 65 119 61C117 59 115 55 113 52C109 47 108 45 108 40C108 23 123 5 135 6C154 9 164 19 164 36C164 58 146 74 127 67ZM372 61C367 59 364 56 362 48C361 45 359 42 358 41C356 38 355 29 357 23C362 12 377 3 387 5C403 8 415 21 414 32C411 54 389 70 372 61ZM134 51C146 43 151 17 139 22C130 26 124 39 127 49C128 54 129 54 134 51ZM385 43C393 35 397 21 392 21C384 20 380 23 375 32C372 39 372 41 375 45C378 49 379 49 385 43Z"],"pachin":[520,246,"M20 241C12 239 5 236 5 234C5 234 6 227 8 220C18 178 26 138 33 96C35 86 35 83 37 82C43 78 63 76 67 80L69 82L66 101C64 112 61 126 59 133C54 161 44 210 41 223C36 242 35 243 20 241ZM213 237C213 236 215 230 218 224C229 203 236 179 239 159C241 147 242 147 219 156C189 168 188 168 185 167C179 166 169 146 173 142C176 140 204 130 228 123C235 122 241 120 241 119C242 119 241 96 241 95C240 95 234 98 227 101C212 108 203 111 203 110C203 109 204 108 206 107C213 104 207 105 197 109C184 114 180 114 187 109C210 92 265 44 268 37C271 31 279 33 290 43C301 54 299 57 273 75C260 83 260 84 265 85C271 87 272 89 272 100C272 109 272 110 274 110C275 109 280 108 285 107C290 105 298 103 302 102C307 101 313 100 316 100L322 100L324 104C329 116 328 122 320 124C283 135 270 138 270 139C269 139 268 146 267 153C264 174 257 191 247 207C242 215 230 228 228 228C227 228 224 230 221 233C214 238 213 239 213 237ZM142 222C141 220 137 212 134 204C130 196 124 180 119 169C98 117 90 97 89 95C88 91 107 74 110 77C112 78 118 90 136 124C144 140 166 186 170 197C174 207 170 213 154 222C146 227 146 227 142 222ZM350 207C346 205 339 195 336 189C332 181 333 177 340 178C348 179 385 150 408 125C424 106 444 79 453 62C456 55 457 61 454 73C453 77 452 81 453 81C453 81 453 80 454 79C454 76 456 75 456 77C456 93 430 140 408 165C400 175 371 202 364 208C359 211 355 211 350 207ZM459 207C450 202 454 178 465 173C473 169 482 171 485 177C486 180 486 182 484 192C481 206 469 213 459 207ZM472 155C471 153 471 153 471 155C467 166 467 132 472 94C476 56 482 22 486 15C490 5 513 1 519 9C521 12 521 9 509 56C493 120 488 137 484 147L482 152L481 148C480 145 480 145 479 146C474 159 473 161 472 155ZM380 103C366 98 355 95 344 92C338 91 333 89 332 89C327 83 338 58 345 59C358 62 383 79 390 89C393 94 394 102 391 101C390 101 389 102 389 102C389 103 389 103 390 103C391 103 391 104 391 104C391 107 389 106 380 103ZM152 96C128 93 114 67 125 45C141 10 190 18 193 55C195 80 175 99 152 96ZM164 77C179 68 178 45 162 41C150 38 137 50 139 63C141 74 154 82 164 77Z"]});
+component(window.SakugaFX);
+})();

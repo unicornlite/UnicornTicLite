@@ -342,6 +342,7 @@ $("coverMake").onclick = () => {
       ctx.strokeText(x, 540, y); ctx.fillText(x, 540, y);
     });
   }
+  if (window.skCoverYear) { ctx.font = "900 120px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#ff5fa8"; ctx.strokeStyle = "#1d1a4a"; ctx.lineWidth = 10; ctx.strokeText(window.skCoverYear, 540, 200); ctx.fillText(window.skCoverYear, 540, 200); }
   c.classList.remove("hidden");
   c.toBlob((blob) => {
     if (coverBlobUrl) URL.revokeObjectURL(coverBlobUrl);
@@ -361,8 +362,8 @@ $("captionMake").onclick = () => {
     .filter((x) => x.length >= 3 && !berhenti.has(x)).slice(0, 5);
   const tags = [...kata.map((x) => "#" + x), "#fyp", language === "id" ? "#tiktokindonesia" : "#tiktok"].join(" ");
   const box = $("captionResults"); box.textContent = "";
-  for (let i = 1; i <= 4; i++) {
-    const teks = t("caption" + gaya + i, { topic }) + "\n" + tags;
+  for (let i = 1; i <= (window.skCaptionCount || 4); i++) {
+    const teks = t("caption" + gaya + i, { topic }) + (window.skHashtags === false ? "" : "\n" + tags);
     const item = el("div", null, "captionitem"); const p = el("p", teks); p.style.whiteSpace = "pre-line";
     const b = el("button", t("captionCopy"), "ghost"); b.type = "button";
     b.onclick = async () => { await navigator.clipboard.writeText(teks); b.textContent = t("captionCopied"); };

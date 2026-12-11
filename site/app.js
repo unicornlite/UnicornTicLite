@@ -308,6 +308,7 @@ function renderAnalyticsState() {
     ["shadow", t("shadowBan"), t(buktiCukup ? "shadowNotDetected" : "shadowShortUnknown")],
   ]);
   if (infoBox) infoBox.append(el("p", t("shadowOfficialNote"), "kecil"));
+  if (i.id) { const salin = document.createElement("sakuga-copy"); salin.setAttribute("value", i.id); salin.setAttribute("aria-label", t("skCopyId")); card.append(salin); }
   if (terbaik) {
     const v = terbaik.kepalaBerkas.video;
     seksi("quality", "kualitas", [
@@ -324,9 +325,14 @@ function renderAnalyticsState() {
     card.append(box);
   }
 
+  // Detail tambahan di Cape-Whip Accordion Sakuga; hasil utama tetap langsung terlihat.
+  const accordion = (judul) => {
+    const a = document.createElement("sakuga-accordion");
+    a.setAttribute("heading", judul);
+    return a;
+  };
   // Pemeriksaan shadow ban lengkap tetap bisa dibuka, tanpa vonis dari tayangan.
-  const cek = document.createElement("details");
-  cek.append(el("summary", t("shadowDetails")));
+  const cek = accordion(t("shadowDetails"));
   const cekIsi = el("div", null, "isi");
   cekIsi.append(el("p", t("shadowIntro"), "kecil"));
   const cekBaris = [
@@ -352,8 +358,7 @@ function renderAnalyticsState() {
 
   // --- Data lengkap, dikelompokkan dan bisa dibuka seperlunya ---
   const bagian = (judul, isi) => {
-    const det = document.createElement("details");
-    det.append(el("summary", t(judul)));
+    const det = accordion(t(judul));
     const wadah = el("div", null, "isi");
     isi(wadah);
     if (wadah.children.length) { det.append(wadah); card.append(det); }
@@ -660,7 +665,8 @@ async function handleEnhance(file) {
     const dims = enhanceDims(await video.getDisplayWidth(), await video.getDisplayHeight(), pilihanUkuran);
     const stats = await video.computePacketStats(180).catch(() => null);
     const fpsAsli = stats && Number.isFinite(stats.averagePacketRate) ? stats.averagePacketRate : null;
-    const saring = makeImageFilter(dims.width, dims.height, ENH_PRESET[mode]);
+    const kuat = window.skStrength || 1, pr = ENH_PRESET[mode];
+    const saring = makeImageFilter(dims.width, dims.height, { ...pr, denoise: Math.min(1, pr.denoise * kuat), sharpen: pr.sharpen * kuat, lift: pr.lift * kuat, contrast: 1 + (pr.contrast - 1) * kuat, saturation: 1 + (pr.saturation - 1) * kuat });
     if (!saring) return failEnhance("enhanceErrorUnsupported");
     const target = new mb2.BufferTarget();
     const output = new mb2.Output({ format: new mb2.Mp4OutputFormat(), target });
