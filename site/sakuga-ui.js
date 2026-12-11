@@ -14,6 +14,9 @@
   };
   const taruh = (id, ...els) => { const b = $(id); b.textContent = ""; b.append(...els); return b; };
   const judul = (key) => { const b = document.createElement("b"); b.textContent = t(key); return b; };
+  // Ukuran komponen disesuaikan dengan kolom halaman (isinya tetap asli).
+  const rapi = (el, css) => { const st = document.createElement("style"); st.textContent = css; el.shadowRoot?.append(st); return el; };
+  const ket = () => { const x = document.createElement("p"); x.className = "skdesc"; return x; };
   const radioAsli = (nama, nilai) => {
     const r = document.querySelector(`input[name=${nama}][value="${nilai}"]`);
     if (r) r.checked = true;
@@ -49,6 +52,9 @@
     const pop = mk("sakuga-popover", { label: t("skQuick") });
     const dlg = mk("sakuga-dialog", { heading: t("skHelpTitle") });
     taruh("skQuick", cmd, pop, dlg);
+    rapi(cmd, ".stage{align-items:stretch}.trig{width:100%;justify-content:center;min-height:46px}");
+    rapi(pop, ".trig{width:100%;justify-content:center;min-height:46px}");
+    rapi(dlg, ".stage{min-height:0;align-items:stretch}.trig{width:100%;min-height:46px}");
     cmd.items = [...TAB.map(([k, key]) => ({ id: k, label: t(key), activeText: t(key) })),
       ...ALAT.map((k) => ({ id: "alat:" + k, label: labelAlat(k), activeText: labelAlat(k) }))];
     cmd.filtered = [...cmd.items]; cmd.idx = 0; cmd.renderRows(); cmd.close();
@@ -70,12 +76,17 @@
     // radio: metode siapkan (keterangan asli tetap di bawahnya)
     const metode = mk("sakuga-radio", { label: t("prepareTab"), value: nilaiRadio("cara") || "0" },
       [["0", t("quickName")], ["1", t("audioName")]]);
-    taruh("skMethod", metode);
-    metode.addEventListener("change", () => radioAsli("cara", metode.value));
-    document.querySelectorAll("#cara input").forEach((r) => r.closest("label").querySelector("input").style.display = "none");
+    const ketMetode = ket();
+    const isiKetMetode = () => { ketMetode.textContent = t(metode.value === "1" ? "audioText" : "quickText"); };
+    taruh("skMethod", metode, ketMetode); isiKetMetode();
+    rapi(metode, ".rad{grid-template-columns:1fr 1fr;gap:14px}label{border:1.5px solid #dcdaf0;border-radius:18px;padding:14px;background:#fff}label:has(input:checked){border:3.2px solid var(--sk-ink);box-shadow:6px 7px 0 var(--sk-soft)}");
+    metode.addEventListener("change", () => { radioAsli("cara", metode.value); isiKetMetode(); });
+    $("cara").classList.add("hidden");
     // dropzone: pilih/seret video siapkan
     const dz = mk("sakuga-dropzone", { label: t("dropTitle"), sub: t("dropText"), accept: "video/mp4,.mp4,.mov" });
     taruh("skDrop", dz);
+    rapi(dz, ".wrap{align-items:stretch}.zone{width:min(100%,440px);height:184px;margin:0 auto}.sub{text-align:center;padding:0 28px;line-height:1.35}");
+    dz.shadowRoot.querySelector("svg.box")?.setAttribute("preserveAspectRatio", "none");
     dz.addEventListener("change", (e) => { if (e.detail.file) handle(e.detail.file); });
     // star-rating: nilai hasil siapkan
     const bintang = mk("sakuga-star-rating");
@@ -90,8 +101,12 @@
     dial.addEventListener("change", (e) => { window.skStrength = Math.max(0.2, e.detail.value); });
     const ukuran = mk("sakuga-select", { placeholder: t("enhanceSizeTitle") },
       [["asli", t("sizeOriginalName")], ["720", "720p"], ["1080", "1080p"]]);
-    taruh("skSize", ukuran); ukuran.value = nilaiRadio("jernihUkuran") || "asli";
-    ukuran.addEventListener("change", (e) => radioAsli("jernihUkuran", e.detail.value));
+    const ketUkuran = ket();
+    const isiKetUkuran = (v) => { ketUkuran.textContent = t(v === "720" ? "size720Text" : v === "1080" ? "size1080Text" : "sizeOriginalText"); };
+    taruh("skSize", judul("enhanceSizeTitle"), ukuran, ketUkuran);
+    ukuran.value = nilaiRadio("jernihUkuran") || "asli"; isiKetUkuran(ukuran.value);
+    ukuran.addEventListener("change", (e) => { radioAsli("jernihUkuran", e.detail.value); isiKetUkuran(e.detail.value); });
+    $("jernihUkuranCara").classList.add("hidden");
     // rating: nilai hasil jernihkan
     const nilai = mk("sakuga-rating", { label: t("skRateResult"), value: localStorage.getItem("utl-nilai-jernih") || 0 });
     taruh("skRating", judul("skRateResult"), nilai);
@@ -99,7 +114,7 @@
 
     // sortable: urutan tombol alat
     const urut = mk("sakuga-sortable");
-    taruh("skOrder", judul("skToolOrder"), urut);
+    taruh("skOrder", urut);
     const kini = [...document.querySelectorAll("#toolButtons sakuga-button")].map((b) => b.dataset.tool);
     urut.items = kini.map(labelAlat); urut.rebuildRows();
     urut.addEventListener("reorder", (e) => {
@@ -129,7 +144,11 @@
     const tag = mk("sakuga-checkbox", window.skHashtags ? { checked: "" } : {});
     tag.textContent = t("skHashtags");
     const jumlah = mk("sakuga-stepper", { value: window.skCaptionCount, min: 1, max: 4 });
-    taruh("skCaption", tulis, tag, judul("skCaptionCount"), jumlah);
+    const baris = document.createElement("div"); baris.className = "caprow";
+    const hitung = document.createElement("div"); hitung.className = "count";
+    hitung.append(judul("skCaptionCount"), jumlah); baris.append(tag, hitung);
+    taruh("skCaption", judul("captionTopic"), tulis, baris);
+    tulis.inp?.addEventListener("input", () => { $("captionTopic").value = tulis.inp.value; });
     tulis.addEventListener("send", (e) => { $("captionTopic").value = e.detail.text; $("captionMake").click(); });
     tag.addEventListener("change", () => { window.skHashtags = tag.checked; });
     jumlah.addEventListener("change", (e) => { window.skCaptionCount = e.detail.value; });
@@ -137,8 +156,10 @@
     // agent-status + toggle bandingkan + input link
     statusEl = mk("sakuga-agent-status", { state: "idle" });
     const tog = mk("sakuga-toggle", { label: t("skCompareToggle"), ...(compareMode ? { checked: "" } : {}) });
-    const togLabel = document.createElement("b"); togLabel.textContent = t("skCompareToggle");
-    taruh("skStatus", statusEl, tog, togLabel);
+    const togLabel = document.createElement("b"); togLabel.className = "toglabel"; togLabel.textContent = t("skCompareToggle");
+    taruh("skStatus", togLabel, tog, statusEl);
+    statusEl.style.display = "none";
+    rapi(statusEl, ".pill{min-width:0;height:48px;padding:0 18px;font-size:15px}");
     statusEl.txt.textContent = t("skReady");
     tog.addEventListener("change", () => setCompareMode(tog.checked));
     let masuk = document.querySelector("sakuga-input");
@@ -169,6 +190,7 @@
   }
 
   function perbaruiDeck() {
+    $("skSwipe").classList.toggle("hidden", !$("coverGrid").children.length);
     const n = Math.max(1, $("coverGrid").children.length);
     const cards = window.__sakugaCards;
     cards.length = 0;
@@ -183,6 +205,8 @@
     if (!statusEl) return;
     const jalan = ["working", "jernihWorking", "toolWorking", "analitikStatus"].some(terlihat);
     const mau = jalan ? "tool" : ($("analitikHasil").children.length ? "done" : "idle");
+    statusEl.style.display = mau === "idle" ? "none" : "";
+    $("skPull").classList.toggle("hidden", !$("analitikHasil").children.length);
     if (statusEl.state !== mau) {
       statusEl.state = mau;
       statusEl.txt.textContent = t(mau === "tool" ? "skWorking" : mau === "done" ? "skDone" : "skReady");
@@ -197,5 +221,6 @@
       lama = kini;
     }).observe($(id), { attributes: true, attributeFilter: ["class"] });
   }
-  bangun();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bangun, { once: true });
+  else bangun();
 })();

@@ -227,6 +227,67 @@
     background:var(--sk-ink); color:#ffffff; border-color:var(--sk-ink); box-shadow:6px 7px 0 var(--sk-acc); }
   sakuga-button.ghost::part(button) { background:var(--sk-card); color:var(--sk-ink);
     border-color:var(--sk-ink); box-shadow:var(--sk-sh); font-style:italic; }
+
+  /* Layout rapi: satu alur, kontrol pendukung di tempatnya */
+  main { max-width:720px; padding:24px 18px 48px; }
+  .topright { display:flex; align-items:center; gap:12px; }
+  h1 { margin-top:18px; } .sub { margin-bottom:22px; }
+  #skTabs { overflow:visible; padding:12px 0 8px; margin-bottom:14px; }
+  sakuga-tabs { display:block; width:100%; margin:0; }
+  sakuga-tabs::part(tab) { flex:1 1 0; min-width:0; padding:10px 6px; white-space:normal; text-align:center; line-height:1.15; }
+  .panel > p:first-child, #panelJernih > p, #panelAlat > p { margin-top:0; }
+  #skMethod { margin:0 0 18px; }
+  .skdesc { margin:12px 2px 0; font-size:14px; }
+  sakuga-radio { display:block; width:100%; }
+  sakuga-dropzone { display:block; width:100%; }
+  .settings { display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:center;
+    border:1.5px solid var(--line); border-radius:18px; padding:18px; margin:18px 0; }
+  .settings .skbox { margin:0; text-align:center; }
+  .settings .skbox > b { text-align:left; }
+  sakuga-select { display:block; width:100% !important; max-width:none; }
+  .toolgrid { gap:12px; margin:14px 0 10px; }
+  .toolgrid sakuga-button::part(button) { min-height:48px; }
+  #skOrderWrap { border:0; margin:4px 0 18px; }
+  #skOrderWrap summary { padding:10px 2px; color:var(--muted); font-size:14px; }
+  #skOrder { padding:8px 6px 14px; }
+  sakuga-sortable { display:block; width:100% !important; max-width:420px; }
+  sakuga-composer { display:block; width:100% !important; max-width:none; }
+  .caprow { display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px; margin:18px 0 4px; }
+  .caprow .count { display:flex; align-items:center; gap:12px; }
+  sakuga-swipe-deck, sakuga-otp { margin-top:6px; }
+  sakuga-slider { display:block; --sk-slider-width:100%; margin:34px 0 6px; }
+  #panelAnalitik .segment { display:none; }
+  .tautan { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; gap:12px; }
+  .tautan sakuga-input { display:block; min-width:0; }
+  #skCaption > b, #skSize > b { display:block; margin-bottom:10px; }
+  .tautan sakuga-button::part(button) { height:100%; min-height:52px; }
+  #skStatus { display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px 14px; margin:16px 0 4px; }
+  #skStatus sakuga-agent-status { grid-column:1 / -1; justify-self:start; }
+  #skStatus .toglabel { flex:1; }
+  sakuga-toggle { margin:0 !important; flex:none; }
+  #skPull { display:flex; justify-content:center; margin:22px 0 4px; }
+  #skPull.hidden { display:none; }
+  .util { margin-top:40px; padding:20px; }
+  .util h2 { margin-bottom:16px; }
+  .utilrow { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:14px; align-items:start; }
+  .utilrow > * { width:100% !important; max-width:none !important; min-width:0; }
+  #skBottom { display:grid; grid-template-columns:1fr auto; gap:14px 20px; align-items:center; margin-top:22px; }
+  #skBottom > b { grid-column:1 / -1; }
+  sakuga-notify-stack { display:block; width:100% !important; max-width:none; }
+  .row { align-items:center; gap:14px; }
+  #skStar, #skRating { margin:18px 0 4px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  @media (max-width:560px) {
+    main { padding:20px 16px 42px; }
+    sakuga-tabs::part(tab) { font-size:12.5px; padding:9px 3px; }
+    .settings { grid-template-columns:1fr; justify-items:stretch; }
+    .settings .skbox { justify-self:center; }
+    .utilrow { grid-template-columns:1fr 1fr; }
+    .utilrow > :first-child { grid-column:1 / -1; }
+    #skBottom { grid-template-columns:1fr; justify-items:start; }
+    #skBottom sakuga-notify-stack { justify-self:stretch; }
+    .tautan sakuga-button { flex:none; }
+    sakuga-agent-status { transform:scale(.88); transform-origin:left center; }
+  }
 </style>
 </head>
 <body>
@@ -234,7 +295,7 @@
 <main>
   <div class="topbar">
     <div class="brand">UnicornTicLite</div>
-    <span id="skLang"></span><span id="skTip"></span><div class="language" role="group" aria-label="Pilihan bahasa" data-i18n-aria="languageLabel">
+    <div class="topright"><span id="skLang"></span><span id="skTip"></span></div><div class="language" role="group" aria-label="Pilihan bahasa" data-i18n-aria="languageLabel">
       <button id="langId" type="button" aria-pressed="true">ID</button>
       <button id="langEn" type="button" aria-pressed="false">EN</button>
     </div>
@@ -242,7 +303,7 @@
   <h1 data-i18n-html="heroTitle"></h1>
   <p class="sub" data-i18n-html="heroText"></p>
 
-  <div id="skTabs"></div><div class="skrow" id="skQuick"></div><div class="tabs" role="tablist">
+  <div id="skTabs"></div><div class="tabs" role="tablist">
     <sakuga-button id="tabSiap" role="tab" aria-selected="true" type="button" data-i18n="prepareTab" variant="secondary"></sakuga-button>
     <sakuga-button id="tabJernih" role="tab" aria-selected="false" type="button" data-i18n="enhanceTab" variant="secondary"></sakuga-button>
     <sakuga-button id="tabAlat" role="tab" aria-selected="false" type="button" data-i18n="toolsTab" variant="secondary"></sakuga-button>
@@ -297,8 +358,7 @@
       <label><input type="radio" name="jernihMode" value="gelap"><b style="display:inline" data-i18n="modeDarkName"></b>
         <span data-i18n="modeDarkText"></span></label>
     </div>
-    <h3 data-i18n="enhanceSizeTitle"></h3>
-    <div class="cara">
+    <div class="cara" id="jernihUkuranCara">
       <label><input type="radio" name="jernihUkuran" value="asli" checked><b style="display:inline" data-i18n="sizeOriginalName"></b>
         <span data-i18n="sizeOriginalText"></span></label>
       <label><input type="radio" name="jernihUkuran" value="720"><b style="display:inline">720p</b>
@@ -306,7 +366,7 @@
       <label><input type="radio" name="jernihUkuran" value="1080"><b style="display:inline">1080p</b>
         <span data-i18n="size1080Text"></span></label>
     </div>
-    <div class="skbox" id="skDial"></div><div id="skSize"></div><div id="dropJernih" class="dropzone" role="button" tabindex="0" data-i18n-aria="enhanceChooseLabel">
+    <div class="settings"><div class="skbox" id="skDial"></div><div id="skSize"></div></div><div id="dropJernih" class="dropzone" role="button" tabindex="0" data-i18n-aria="enhanceChooseLabel">
       <div class="big" data-i18n="enhanceDropTitle"></div>
       <div class="small" data-i18n="enhanceDropText"></div>
     </div>
@@ -334,7 +394,7 @@
 
   <div id="panelAlat" class="hidden">
     <p data-i18n="toolsIntro"></p>
-    <div class="skbox" id="skOrder"></div><div class="toolgrid" id="toolButtons">
+    <div class="toolgrid" id="toolButtons">
       <sakuga-button type="button" data-tool="check" aria-pressed="true" data-i18n="toolCheck" variant="secondary"></sakuga-button>
       <sakuga-button type="button" data-tool="cover" aria-pressed="false" data-i18n="toolCover" variant="secondary"></sakuga-button>
       <sakuga-button type="button" data-tool="resize" aria-pressed="false" data-i18n="toolResize" variant="secondary"></sakuga-button>
@@ -343,6 +403,7 @@
       <sakuga-button type="button" data-tool="whatsapp" aria-pressed="false" data-i18n="toolWhatsapp" variant="secondary"></sakuga-button>
       <sakuga-button type="button" data-tool="caption" aria-pressed="false" data-i18n="toolCaption" variant="secondary"></sakuga-button>
     </div>
+    <details id="skOrderWrap"><summary data-i18n="skToolOrder"></summary><div id="skOrder"></div></details>
     <h2 id="toolTitle"></h2><p id="toolText"></p>
     <div id="toolVideoArea">
       <div id="dropTool" class="dropzone" role="button" tabindex="0">
@@ -381,12 +442,12 @@
       </ol><p data-i18n="whatsappGuideNote"></p></section>
     </div>
     <div id="toolCaption" class="toolsection hidden">
-      <label class="field"><span data-i18n="captionTopic"></span><textarea id="captionTopic" rows="3" maxlength="180" data-i18n-placeholder="captionPlaceholder"></textarea></label>
+      <div id="skCaption"></div><label class="field hidden" id="captionTopicWrap"><span data-i18n="captionTopic"></span><textarea id="captionTopic" rows="3" maxlength="180" data-i18n-placeholder="captionPlaceholder"></textarea></label>
       <label class="field"><span data-i18n="captionStyle"></span><select id="captionStyle">
         <option value="Casual" data-i18n="captionCasual"></option><option value="Sell" data-i18n="captionSell"></option>
         <option value="Learn" data-i18n="captionLearn"></option><option value="Funny" data-i18n="captionFunny"></option>
       </select></label>
-      <div class="skbox" id="skCaption"></div><sakuga-button id="captionMake" type="button" data-i18n="captionMake"></sakuga-button><div id="captionResults"></div>
+      <sakuga-button id="captionMake" type="button" data-i18n="captionMake"></sakuga-button><div id="captionResults"></div>
     </div>
     <div id="toolWorking" class="card hidden"><div class="status" id="toolWorkingText"></div><sakuga-progress id="toolBar"></sakuga-progress>
       <p class="kecil" data-i18n="enhanceKeepOpen"></p><div class="row"><sakuga-button id="toolCancel" class="ghost" type="button" data-i18n="cancel" variant="secondary"></sakuga-button></div></div>
@@ -401,19 +462,19 @@
       <sakuga-button id="analyticsOne" type="button" aria-pressed="true" data-i18n="analyticsOne" variant="secondary"></sakuga-button>
       <sakuga-button id="analyticsCompare" type="button" aria-pressed="false" data-i18n="analyticsCompare" variant="secondary"></sakuga-button>
     </div>
-    <div class="skrow" id="skStatus"></div><form id="formAnalitik">
+    <form id="formAnalitik">
       <div class="tautan"><input id="tautan" type="text" inputmode="url" autocomplete="off"
         data-i18n-placeholder="analyticsPlaceholder" data-i18n-aria="analyticsInputLabel">
       <sakuga-button type="submit" id="tombolAnalitik" data-i18n="analyze"></sakuga-button></div>
       <label id="compareSecondWrap" class="field hidden"><span data-i18n="compareSecond"></span>
         <input id="tautanKedua" type="text" inputmode="url" autocomplete="off" data-i18n-placeholder="analyticsPlaceholder"></label>
-    </form>
+    </form><div id="skStatus"></div>
     <p class="kecil" data-i18n="analyticsPrivacy"></p>
     <div id="analitikStatus" class="card hidden"><div class="status" id="analitikStatusText"></div><div class="bar" id="analitikBar"><i></i></div></div>
-    <div class="skbox" id="skPull"></div><div id="analitikHasil"></div>
+    <div id="analitikHasil"></div><div id="skPull" class="hidden"></div>
   </div>
 
-  <div class="skrow" id="skBottom"></div><footer data-i18n="footer"></footer>
+  <section class="util card"><h2 data-i18n="skMore"></h2><div class="utilrow" id="skQuick"></div><div id="skBottom"></div></section><footer data-i18n="footer"></footer>
 </main>
 <sakuga-toast id="sakugaToast"></sakuga-toast>
 <script type="importmap">{"imports":{"mediabunny":"./mediabunny.min.mjs"}}</script>
