@@ -144,6 +144,23 @@
   .comparetable th, .comparetable td { border-bottom:1px solid var(--line); padding:9px 6px; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
   .comparetable th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
   @media (max-width:480px) { .toolgrid { grid-template-columns:repeat(2,1fr); } .twocol { grid-template-columns:1fr; } }
+
+  /* Sakuga VFX (MIT, lihat sakuga/LICENSE): ukuran disesuaikan supaya enak di HP */
+  sakuga-button::part(button) { font-size:15px; padding:12px 18px; }
+  .tabs sakuga-button { flex:1 1 150px; }
+  .tabs sakuga-button, .toolgrid sakuga-button, .segment sakuga-button { display:block; }
+  .tabs sakuga-button::part(button), .toolgrid sakuga-button::part(button), .segment sakuga-button::part(button) {
+    width:100%; height:100%; padding:12px 8px; background:var(--panel); color:var(--muted);
+    border-color:#4a4a4a; box-shadow:none; font-style:normal; }
+  .tabs sakuga-button[aria-selected=true]::part(button),
+  .toolgrid sakuga-button[aria-pressed=true]::part(button),
+  .segment sakuga-button[aria-pressed=true]::part(button) {
+    background:#fff; color:#1d1a4a; border-color:#1d1a4a; box-shadow:5px 6px 0 #b8b3ff; }
+  .segment sakuga-button { flex:1; }
+  sakuga-button.ghost::part(button) { background:transparent; color:var(--text); border-color:#4a4a4a; box-shadow:none; font-style:normal; }
+  sakuga-progress { --sk-progress-width:100%; }
+  #sakugaToast { position:fixed; left:16px; bottom:16px; z-index:50; }
+  @media (prefers-reduced-motion: reduce) { .bar i { animation:none; } }
 </style>
 </head>
 <body>
@@ -160,10 +177,10 @@
   <p class="sub" data-i18n-html="heroText"></p>
 
   <div class="tabs" role="tablist">
-    <button id="tabSiap" role="tab" aria-selected="true" type="button" data-i18n="prepareTab"></button>
-    <button id="tabJernih" role="tab" aria-selected="false" type="button" data-i18n="enhanceTab"></button>
-    <button id="tabAlat" role="tab" aria-selected="false" type="button" data-i18n="toolsTab"></button>
-    <button id="tabAnalitik" role="tab" aria-selected="false" type="button" data-i18n="analyticsTab"></button>
+    <sakuga-button id="tabSiap" role="tab" aria-selected="true" type="button" data-i18n="prepareTab" variant="secondary"></sakuga-button>
+    <sakuga-button id="tabJernih" role="tab" aria-selected="false" type="button" data-i18n="enhanceTab" variant="secondary"></sakuga-button>
+    <sakuga-button id="tabAlat" role="tab" aria-selected="false" type="button" data-i18n="toolsTab" variant="secondary"></sakuga-button>
+    <sakuga-button id="tabAnalitik" role="tab" aria-selected="false" type="button" data-i18n="analyticsTab" variant="secondary"></sakuga-button>
   </div>
 
   <div id="panelSiap">
@@ -183,11 +200,11 @@
       <div class="status" data-i18n="resultTitle"></div>
       <dl id="meta"></dl>
       <div class="row"><a id="download" class="btn" href="#" data-i18n="download"></a>
-      <button id="again" class="ghost" type="button" data-i18n="anotherFile"></button></div>
+      <sakuga-button id="again" class="ghost" type="button" data-i18n="anotherFile" variant="secondary"></sakuga-button></div>
       <div class="row"><a class="btn ghost" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener" data-i18n="openStudio"></a></div>
     </div>
     <div id="fail" class="card error hidden"><div class="status" data-i18n="failTitle"></div><p id="failText"></p>
-      <button id="retry" class="ghost" type="button" data-i18n="chooseAnother"></button></div>
+      <sakuga-button id="retry" class="ghost" type="button" data-i18n="chooseAnother" variant="secondary"></sakuga-button></div>
 
     <section>
       <h2 data-i18n="howTitle"></h2>
@@ -230,19 +247,19 @@
     <input id="fileJernih" type="file" accept="video/mp4,video/quicktime,.mp4,.mov" class="hidden">
     <div id="jernihWorking" class="card hidden">
       <div class="status" id="jernihWorkingText"></div>
-      <div class="bar determinate"><i id="jernihBar"></i></div>
+      <sakuga-progress id="jernihBar"></sakuga-progress>
       <p class="kecil" data-i18n="enhanceKeepOpen"></p>
-      <div class="row"><button id="jernihCancel" class="ghost" type="button" data-i18n="cancel"></button></div>
+      <div class="row"><sakuga-button id="jernihCancel" class="ghost" type="button" data-i18n="cancel" variant="secondary"></sakuga-button></div>
     </div>
     <div id="jernihResult" class="card hidden">
       <div class="status" data-i18n="enhanceResultTitle"></div>
       <video id="jernihPreview" class="pratinjau" controls playsinline></video>
       <dl id="jernihMeta"></dl>
       <div class="row"><a id="jernihDownload" class="btn" href="#" data-i18n="download"></a>
-      <button id="jernihAgain" class="ghost" type="button" data-i18n="anotherFile"></button></div>
+      <sakuga-button id="jernihAgain" class="ghost" type="button" data-i18n="anotherFile" variant="secondary"></sakuga-button></div>
     </div>
     <div id="jernihFail" class="card error hidden"><div class="status" data-i18n="failTitle"></div><p id="jernihFailText"></p>
-      <button id="jernihRetry" class="ghost" type="button" data-i18n="chooseAnother"></button></div>
+      <sakuga-button id="jernihRetry" class="ghost" type="button" data-i18n="chooseAnother" variant="secondary"></sakuga-button></div>
     <section class="note">
       <h2 data-i18n="enhanceExpectTitle"></h2>
       <p data-i18n="enhanceExpectText"></p>
@@ -252,13 +269,13 @@
   <div id="panelAlat" class="hidden">
     <p data-i18n="toolsIntro"></p>
     <div class="toolgrid" id="toolButtons">
-      <button type="button" data-tool="check" aria-pressed="true" data-i18n="toolCheck"></button>
-      <button type="button" data-tool="cover" aria-pressed="false" data-i18n="toolCover"></button>
-      <button type="button" data-tool="resize" aria-pressed="false" data-i18n="toolResize"></button>
-      <button type="button" data-tool="trim" aria-pressed="false" data-i18n="toolTrim"></button>
-      <button type="button" data-tool="sound" aria-pressed="false" data-i18n="toolSound"></button>
-      <button type="button" data-tool="whatsapp" aria-pressed="false" data-i18n="toolWhatsapp"></button>
-      <button type="button" data-tool="caption" aria-pressed="false" data-i18n="toolCaption"></button>
+      <sakuga-button type="button" data-tool="check" aria-pressed="true" data-i18n="toolCheck" variant="secondary"></sakuga-button>
+      <sakuga-button type="button" data-tool="cover" aria-pressed="false" data-i18n="toolCover" variant="secondary"></sakuga-button>
+      <sakuga-button type="button" data-tool="resize" aria-pressed="false" data-i18n="toolResize" variant="secondary"></sakuga-button>
+      <sakuga-button type="button" data-tool="trim" aria-pressed="false" data-i18n="toolTrim" variant="secondary"></sakuga-button>
+      <sakuga-button type="button" data-tool="sound" aria-pressed="false" data-i18n="toolSound" variant="secondary"></sakuga-button>
+      <sakuga-button type="button" data-tool="whatsapp" aria-pressed="false" data-i18n="toolWhatsapp" variant="secondary"></sakuga-button>
+      <sakuga-button type="button" data-tool="caption" aria-pressed="false" data-i18n="toolCaption" variant="secondary"></sakuga-button>
     </div>
     <h2 id="toolTitle"></h2><p id="toolText"></p>
     <div id="toolVideoArea">
@@ -270,10 +287,10 @@
     </div>
     <div id="toolCheck" class="toolsection"></div>
     <div id="toolCover" class="toolsection hidden">
-      <div class="row"><button id="coverGet" type="button" data-i18n="coverGet"></button></div>
+      <div class="row"><sakuga-button id="coverGet" type="button" data-i18n="coverGet"></sakuga-button></div>
       <p id="coverChooseText" class="kecil hidden" data-i18n="coverChoose"></p><div id="coverGrid" class="covers"></div>
       <label class="field"><span data-i18n="coverTextLabel"></span><input id="coverWords" maxlength="90" data-i18n-placeholder="coverTextPlaceholder"></label>
-      <div class="row"><button id="coverMake" type="button" data-i18n="coverMake"></button></div>
+      <div class="row"><sakuga-button id="coverMake" type="button" data-i18n="coverMake"></sakuga-button></div>
       <canvas id="coverPreview" class="hidden" width="1080" height="1920"></canvas>
       <div class="row"><a id="coverDownload" class="btn hidden" href="#" data-i18n="toolDownloadCover"></a></div>
     </div>
@@ -281,17 +298,17 @@
       <div class="cara">
         <label><input type="radio" name="resizeMode" value="crop" checked><b style="display:inline" data-i18n="resizeCrop"></b> <span data-i18n="resizeCropText"></span></label>
         <label><input type="radio" name="resizeMode" value="blur"><b style="display:inline" data-i18n="resizeBlur"></b> <span data-i18n="resizeBlurText"></span></label>
-      </div><button id="resizeMake" type="button" data-i18n="toolMake"></button>
+      </div><sakuga-button id="resizeMake" type="button" data-i18n="toolMake"></sakuga-button>
     </div>
     <div id="toolTrim" class="toolsection hidden">
       <div class="twocol">
         <label class="field"><span data-i18n="trimStart"></span><input id="trimStart" type="number" min="0" step="0.1" value="0"></label>
         <label class="field"><span data-i18n="trimEnd"></span><input id="trimEnd" type="number" min="0" step="0.1" value="10"></label>
-      </div><button id="trimMake" type="button" data-i18n="toolMake"></button>
+      </div><sakuga-button id="trimMake" type="button" data-i18n="toolMake"></sakuga-button>
     </div>
-    <div id="toolSound" class="toolsection hidden"><button id="soundMake" type="button" data-i18n="soundMake"></button></div>
+    <div id="toolSound" class="toolsection hidden"><sakuga-button id="soundMake" type="button" data-i18n="soundMake"></sakuga-button></div>
     <div id="toolWhatsapp" class="toolsection hidden">
-      <button id="whatsappMake" type="button" data-i18n="whatsappMake"></button>
+      <sakuga-button id="whatsappMake" type="button" data-i18n="whatsappMake"></sakuga-button>
       <section class="note"><h2 data-i18n="whatsappGuideTitle"></h2><ol>
         <li data-i18n="whatsappGuide1"></li><li data-i18n="whatsappGuide2"></li>
         <li data-i18n="whatsappGuide3"></li><li data-i18n="whatsappGuide4"></li>
@@ -303,10 +320,10 @@
         <option value="Casual" data-i18n="captionCasual"></option><option value="Sell" data-i18n="captionSell"></option>
         <option value="Learn" data-i18n="captionLearn"></option><option value="Funny" data-i18n="captionFunny"></option>
       </select></label>
-      <button id="captionMake" type="button" data-i18n="captionMake"></button><div id="captionResults"></div>
+      <sakuga-button id="captionMake" type="button" data-i18n="captionMake"></sakuga-button><div id="captionResults"></div>
     </div>
-    <div id="toolWorking" class="card hidden"><div class="status" id="toolWorkingText"></div><div class="bar determinate"><i id="toolBar"></i></div>
-      <p class="kecil" data-i18n="enhanceKeepOpen"></p><div class="row"><button id="toolCancel" class="ghost" type="button" data-i18n="cancel"></button></div></div>
+    <div id="toolWorking" class="card hidden"><div class="status" id="toolWorkingText"></div><sakuga-progress id="toolBar"></sakuga-progress>
+      <p class="kecil" data-i18n="enhanceKeepOpen"></p><div class="row"><sakuga-button id="toolCancel" class="ghost" type="button" data-i18n="cancel" variant="secondary"></sakuga-button></div></div>
     <div id="toolResult" class="card hidden"><div class="status" data-i18n="toolDone"></div>
       <video id="toolPreview" class="pratinjau" controls playsinline></video><dl id="toolMeta"></dl>
       <div class="row"><a id="toolDownload" class="btn" href="#" data-i18n="download"></a></div></div>
@@ -315,13 +332,13 @@
 
   <div id="panelAnalitik" class="hidden">
     <div class="segment">
-      <button id="analyticsOne" type="button" aria-pressed="true" data-i18n="analyticsOne"></button>
-      <button id="analyticsCompare" type="button" aria-pressed="false" data-i18n="analyticsCompare"></button>
+      <sakuga-button id="analyticsOne" type="button" aria-pressed="true" data-i18n="analyticsOne" variant="secondary"></sakuga-button>
+      <sakuga-button id="analyticsCompare" type="button" aria-pressed="false" data-i18n="analyticsCompare" variant="secondary"></sakuga-button>
     </div>
     <form id="formAnalitik">
       <div class="tautan"><input id="tautan" type="text" inputmode="url" autocomplete="off"
         data-i18n-placeholder="analyticsPlaceholder" data-i18n-aria="analyticsInputLabel">
-      <button type="submit" id="tombolAnalitik" data-i18n="analyze"></button></div>
+      <sakuga-button type="submit" id="tombolAnalitik" data-i18n="analyze"></sakuga-button></div>
       <label id="compareSecondWrap" class="field hidden"><span data-i18n="compareSecond"></span>
         <input id="tautanKedua" type="text" inputmode="url" autocomplete="off" data-i18n-placeholder="analyticsPlaceholder"></label>
     </form>
@@ -332,9 +349,14 @@
 
   <footer data-i18n="footer"></footer>
 </main>
+<sakuga-toast id="sakugaToast"></sakuga-toast>
 <script type="importmap">{"imports":{"mediabunny":"./mediabunny.min.mjs"}}</script>
+<script src="sakuga/button.js"></script>
+<script src="sakuga/progress.js"></script>
+<script src="sakuga/toast.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 <script src="tools.js"></script>
+<script src="sakuga-glue.js"></script>
 </body>
 </html>

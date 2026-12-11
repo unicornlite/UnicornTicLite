@@ -122,3 +122,11 @@ Hasil build tersedia di `site/core.wasm`. Pengujian:
 
 Inti Rust tidak menggunakan dependency eksternal atau wasm-bindgen. Antarmuka
 WebAssembly manual tersedia di `core/src/lib.rs`.
+
+## Sakuga VFX
+
+Tombol, pilihan fitur, batang proses, dan kabar berhasil memakai komponen
+asli [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx) (button,
+progress, toast) tanpa perubahan, di `site/sakuga/`. MIT, Copyright (c)
+2026 Justin Finkelman; lisensi lengkap di `site/sakuga/LICENSE`. Efeknya
+mati bila perangkat meminta gerak dikurangi.

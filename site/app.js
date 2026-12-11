@@ -521,7 +521,7 @@ function renderEnhanceState() {
     $("jernihWorkingText").textContent = enhanceState.percent == null
       ? t("enhanceReading")
       : t("enhanceProcessing", { name: enhanceState.name, percent: formatNumber(enhanceState.percent) });
-    $("jernihBar").style.width = (enhanceState.percent || 0) + "%";
+    $("jernihBar").set((enhanceState.percent || 0) / 100);
     showEnhance("jernihWorking");
     return;
   }

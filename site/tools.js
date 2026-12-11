@@ -32,7 +32,7 @@ function clearToolOutput() {
 }
 function selectTool(name) {
   activeTool = name; clearToolOutput();
-  document.querySelectorAll("#toolButtons button").forEach((b) =>
+  document.querySelectorAll("#toolButtons sakuga-button").forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.tool === name)));
   for (const key of Object.keys(TOOL_TITLES))
     $("tool" + key[0].toUpperCase() + key.slice(1)).classList.toggle("hidden", key !== name);
@@ -40,7 +40,7 @@ function selectTool(name) {
   renderToolsLanguage();
   if (name === "check") renderCheck();
 }
-document.querySelectorAll("#toolButtons button").forEach((b) => b.onclick = () => selectTool(b.dataset.tool));
+document.querySelectorAll("#toolButtons sakuga-button").forEach((b) => b.onclick = () => selectTool(b.dataset.tool));
 
 function renderToolsLanguage() {
   $("toolTitle").textContent = t(TOOL_TITLES[activeTool][0]);
@@ -83,7 +83,7 @@ async function chooseToolFile(file) {
   toolFile = file; toolInfo = null; coverCanvases = []; $("coverGrid").textContent = "";
   $("coverPreview").classList.add("hidden"); $("coverDownload").classList.add("hidden");
   $("toolWorking").classList.remove("hidden"); $("toolWorkingText").textContent = t("toolReading");
-  $("toolBar").style.width = "15%";
+  $("toolBar").set(0.15);
   let opened = null;
   try {
     opened = await openToolVideo(); toolInfo = opened.info;
@@ -146,7 +146,7 @@ async function convertTool({ suffix, width, height, duration, fps, video = {}, a
   if (toolInfo.duration > 180.5) return toolError("toolErrorLong", { detik: toolInfo.duration });
   if (typeof VideoEncoder === "undefined") return toolError("enhanceErrorUnsupported");
   clearToolOutput(); $("toolWorking").classList.remove("hidden");
-  $("toolWorkingText").textContent = t("toolWorking", { percent: 0 }); $("toolBar").style.width = "0%";
+  $("toolWorkingText").textContent = t("toolWorking", { percent: 0 }); $("toolBar").reset();
   let opened = null;
   try {
     opened = await openToolVideo();
@@ -171,7 +171,7 @@ async function convertTool({ suffix, width, height, duration, fps, video = {}, a
     conversion.onProgress = (p) => {
       const percent = Math.min(100, Math.round(p * 100));
       $("toolWorkingText").textContent = t("toolWorking", { percent });
-      $("toolBar").style.width = percent + "%";
+      $("toolBar").set(percent / 100);
     };
     await conversion.execute();
     if (!target.buffer?.byteLength) throw new Error("empty");
@@ -288,7 +288,7 @@ $("whatsappMake").onclick = async () => {
 $("coverGet").onclick = async () => {
   if (!toolInfo) return toolError("toolNeedVideo");
   clearToolOutput(); $("toolWorking").classList.remove("hidden");
-  $("toolWorkingText").textContent = t("toolReading"); $("toolBar").style.width = "20%";
+  $("toolWorkingText").textContent = t("toolReading"); $("toolBar").set(0.2);
   let opened = null;
   try {
     opened = await openToolVideo();
