@@ -161,6 +161,60 @@
   sakuga-progress { --sk-progress-width:100%; }
   #sakugaToast { position:fixed; left:16px; bottom:16px; z-index:50; }
   @media (prefers-reduced-motion: reduce) { .bar i { animation:none; } }
+
+  /* Tema terang Sakuga VFX 1:1: token gallery + --sk-* asli, tanpa dark mode */
+  :root { color-scheme:light; --bg:#ffffff; --panel:#ffffff; --line:#dcdaf0; --text:#1d1a4a; --muted:#8580b0;
+    --chip:#f4f3fc; --acc:#ff5fa8; --sk-card:#fff; --sk-ink:#1d1a4a; --sk-dim:#7e79a8; --sk-soft:#b8b3ff;
+    --sk-pri:#8f8df7; --sk-pri-ink:#1d1a4a; --sk-acc:#ff5fa8; --sk-track:#c9cbe0; --sk-r:15px; --sk-bw:3.2px;
+    --sk-sh:6px 7px 0 var(--sk-soft); --sk-btn-sh:var(--sk-sh); --sk-btn-line:var(--sk-ink);
+    --sk-alt-sh:var(--sk-sh); --sk-alt-line:var(--sk-ink); --sk-tick:var(--sk-ink); --sk-fill:var(--sk-acc); --sk-on-pri:#fff; }
+  html { overflow-x:clip; background:#ffffff; }
+  body { background:#ffffff; color:var(--text); overflow-x:clip; -webkit-font-smoothing:antialiased;
+    font:500 15px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif; }
+  .dither { display:none; }
+  h1, h2, .status { font-family:"Avenir Next","Nunito",-apple-system,"Segoe UI",system-ui,sans-serif;
+    font-style:italic; font-weight:800; letter-spacing:-.01em; }
+  .brand { color:var(--muted); }
+  :focus-visible { outline:2.5px solid #ff5fa8; outline-offset:3px; }
+  .card, .shadow, .captionitem { background:#ffffff; border:1.5px solid var(--line); border-radius:18px; }
+  #drop, .dropzone { background:#ffffff; border:2.1px dashed var(--sk-ink); border-radius:var(--sk-r);
+    box-shadow:var(--sk-sh); color:var(--sk-ink); }
+  #drop:hover, #drop.over, .dropzone:hover, .dropzone.over { border-color:var(--sk-ink); background:var(--chip); }
+  .bar { height:14px; background:#ffffff; border:3px solid var(--sk-ink); border-radius:99px; }
+  .bar i { background:var(--sk-fill); }
+  a.btn { border:var(--sk-bw) solid var(--sk-ink); background:var(--sk-card); color:var(--sk-ink);
+    border-radius:var(--sk-r); box-shadow:var(--sk-sh); padding:12px 18px;
+    font:italic 800 15px/1.1 "Avenir Next","Nunito",-apple-system,"Segoe UI",system-ui,sans-serif; }
+  a.ghost { background:#ffffff; color:var(--sk-ink); border-color:var(--sk-ink); }
+  .error { border:1.5px solid #ffb8da; background:#fff0f7; }
+  .error .status { color:var(--sk-ink); }
+  .note { border-left:3.2px solid var(--sk-acc); }
+  footer { color:var(--muted); }
+  .angka div, .kutipan { background:var(--chip); border:1.5px solid var(--line); }
+  .kutipan { border-left:3.2px solid var(--sk-acc); }
+  .label span { border:1.5px solid var(--line); background:#ffffff; }
+  .cara label { background:#ffffff; border:1.5px solid var(--line); border-radius:18px; }
+  .cara label:has(input:checked) { border:var(--sk-bw) solid var(--sk-ink); box-shadow:var(--sk-sh); }
+  .cara input { accent-color:var(--sk-acc); }
+  .tautan input, .field input, .field textarea, .field select {
+    background:var(--sk-card); color:var(--sk-ink); border:var(--sk-bw) solid var(--sk-ink);
+    border-radius:var(--sk-r); box-shadow:var(--sk-sh); font-weight:600; caret-color:var(--sk-ink); }
+  .tautan input::placeholder, .field input::placeholder, .field textarea::placeholder { color:var(--sk-dim); }
+  .language { border:1.5px solid var(--line); border-radius:999px; background:#ffffff; }
+  .language button { color:var(--muted); background:none; }
+  .language button[aria-pressed=true] { background:var(--text); color:#ffffff; }
+  .peringatan { border:1.5px solid #ffb8da; background:#fff0f7; border-radius:18px; }
+  .peringatan h2 { color:var(--sk-ink); } .peringatan p { color:var(--text); }
+  .covers button { border:1.5px solid var(--line); }
+  .covers button[aria-pressed=true] { border:var(--sk-bw) solid var(--sk-ink); box-shadow:var(--sk-sh); }
+  .tabs sakuga-button::part(button), .toolgrid sakuga-button::part(button), .segment sakuga-button::part(button) {
+    background:var(--sk-card); color:var(--sk-ink); border-color:var(--sk-ink); box-shadow:var(--sk-sh); font-style:italic; }
+  .tabs sakuga-button[aria-selected=true]::part(button),
+  .toolgrid sakuga-button[aria-pressed=true]::part(button),
+  .segment sakuga-button[aria-pressed=true]::part(button) {
+    background:var(--sk-ink); color:#ffffff; border-color:var(--sk-ink); box-shadow:6px 7px 0 var(--sk-acc); }
+  sakuga-button.ghost::part(button) { background:var(--sk-card); color:var(--sk-ink);
+    border-color:var(--sk-ink); box-shadow:var(--sk-sh); font-style:italic; }
 </style>
 </head>
 <body>
