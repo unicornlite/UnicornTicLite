@@ -72,7 +72,7 @@ async function openToolVideo() {
   };
   return { mb2, input, video, audio, info };
 }
-const simpleCodec = (v) => ({ avc: "H.264", hevc: "H.265", aac: "AAC", vp9: "VP9", av1: "AV1" })[v] || v || "-";
+const simpleCodec = (v) => ({ avc: "avc1 / H.264", hevc: "hvc1 / H.265", aac: "mp4a / AAC", vp9: "VP9", av1: "AV1" })[v] || v || "-";
 
 async function chooseToolFile(file) {
   if (!file) return;
@@ -272,7 +272,7 @@ $("whatsappMake").onclick = async () => {
   if (toolInfo.duration > 60.5) return toolError("whatsappTooLong", { detik: toolInfo.duration });
   const mb2 = await import("./mediabunny.min.mjs");
   const besar = toolInfo.duration <= 29.5;
-  const fps = Math.max(30, Math.min(60, Math.round(toolInfo.fps || 30)));
+  const fps = Math.min(60, Math.round(toolInfo.fps || 30));
   const width = besar ? 1080 : 720, height = besar ? 1920 : 1280;
   const suara = toolInfo.hasAudio ? 128000 : 0;
   const laju = Math.max(700000, Math.min(8000000,
