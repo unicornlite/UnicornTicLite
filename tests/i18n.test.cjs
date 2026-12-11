@@ -28,6 +28,7 @@ for (const key of Object.keys(text.id)) {
 }
 assert.equal(text.id.prepareTab, "Siapkan Video");
 assert.equal(text.en.prepareTab, "Prepare Video");
-assert.match(text.en.errorInvalidInput, /valid public TikTok/);
+assert.match(text.en.errorInvalidInput, /public TikTok video link/);
 assert.doesNotMatch(Object.values(text.en).join(" "), /Masukkan|Tunggu|Penyedia|berkas|tautan/i);
+assert.doesNotMatch(Object.values(text.id).concat(Object.values(text.en)).join(" "), /metadata|timescale|header MP4|MP4 header|container|codec|bitrate|varian|variant|penyedia|provider|cache|inference|VRAM|fragmented|struktur file|file structure|browser|server|kompresi|compression/i);
 console.log(`i18n ok: ${Object.keys(text.id).length} keys in ID and EN`);

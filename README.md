@@ -68,6 +68,22 @@ menebak detail dan hasil video per gambar bisa sedikit berkedip. Gerakan tidak
 dibuat lebih mulus dan FPS tidak dinaikkan; video di atas 60 FPS hasilnya
 paling tinggi 60 FPS.
 
+## Alat Video
+
+Cek video sebelum upload, buat cover dari beberapa gambar video, ubah ke
+9:16 dengan potong tengah atau latar buram, potong awal dan akhir, jernihkan
+suara secara sederhana, dan buat pilihan caption serta hashtag dari topik yang
+ditulis pengguna. Video diproses di perangkat pengguna. Caption tidak menonton
+isi video. Bila Chrome tidak bisa menulis suara AAC, penolong resmi
+@mediabunny/aac-encoder 1.66.7 dimuat saat dibutuhkan; lisensinya ada di
+`site/mediabunny-aac-LICENSE.txt`.
+
+Analitik juga bisa membandingkan dua video publik dari ukuran gambar, FPS,
+data per detik, dan angka publik. Tayangan tidak dipakai sebagai bukti kualitas.
+Analitik akun tidak dipasang karena sumber publik tanpa kunci yang sekarang
+dipakai tidak mendokumentasikan data profil dan daftar video untuk pemakaian
+seperti ini.
+
 ## Lihat Analitik
 
 Pengguna dapat memasukkan tautan atau ID video TikTok publik untuk melihat

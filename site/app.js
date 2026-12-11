@@ -45,6 +45,7 @@ function applyLanguage(next, save = true) {
   renderEnhanceState();
   if (typeof renderAiState === "function") renderAiState();
   renderAnalyticsState();
+  if (typeof renderToolsLanguage === "function") renderToolsLanguage();
 }
 $("langId").onclick = () => applyLanguage("id");
 $("langEn").onclick = () => applyLanguage("en");
@@ -151,6 +152,7 @@ function pilihTab(nama) {
     ["siap", "panelSiap", "tabSiap"],
     ["jernih", "panelJernih", "tabJernih"],
     ["ai", "panelAi", "tabAi"],
+    ["alat", "panelAlat", "tabAlat"],
     ["analitik", "panelAnalitik", "tabAnalitik"],
   ]) {
     $(panel).classList.toggle("hidden", kunci !== nama);
@@ -160,6 +162,7 @@ function pilihTab(nama) {
 $("tabSiap").onclick = () => pilihTab("siap");
 $("tabJernih").onclick = () => pilihTab("jernih");
 $("tabAi").onclick = () => pilihTab("ai");
+$("tabAlat").onclick = () => pilihTab("alat");
 $("tabAnalitik").onclick = () => pilihTab("analitik");
 
 const el = (tag, teks, kelas) => {
@@ -731,11 +734,11 @@ $("jernihCancel").onclick = () => { if (enhanceConversion) enhanceConversion.can
 // Tidak ada penambah gerakan: FPS tidak dinaikkan.
 const AI_MODELS = {
   cepat: {
-    nama: "PULSE 2x", file: "ai/pulse-2x.onnx", scale: 2,
+    nama: "PULSE 2x", file: "ai/pulse-2x.onnx", scale: 2, size: 1361094,
     sha256: "baeeb9f310aa4dfad5f3a5f7961254270ba09256d6fb49fbcb4b2b5e63c34251",
   },
   kualitas: {
-    nama: "Real-ESRGAN x4 v3", file: "ai/realesrgan-x4v3.onnx", scale: 4,
+    nama: "Real-ESRGAN x4 v3", file: "ai/realesrgan-x4v3.onnx", scale: 4, size: 4866428,
     sha256: "a946f7a9397021b9b6b7e71df3d2821b04cc09ff244423b7ca79cb191ce4a00e",
   },
 };
@@ -746,6 +749,9 @@ let aiBusy = false;
 let aiBlobUrl = null;
 let aiBeforeUrl = null;
 const aiSessions = {};
+let aiEngineFiles = null;
+let aiDownloadAbort = null;
+let lastAiFile = null;
 
 function showAi(id) {
   for (const x of ["aiWorking", "aiResult", "aiFail"]) $(x).classList.toggle("hidden", x !== id);
@@ -817,35 +823,104 @@ function aiDims(w, h, pilihan, foto) {
   return { input, target };
 }
 
+function aiTimeoutError() {
+  const e = new Error("ai timeout"); e.aiKey = "aiErrorTimeout"; return e;
+}
+function withAiTimeout(promise, ms) {
+  return Promise.race([promise, new Promise((_, reject) =>
+    setTimeout(() => reject(aiTimeoutError()), ms))]);
+}
+
+// Unduhan AI tidak boleh menggantung tanpa akhir: ada persen nyata, batas
+// bila tidak ada data masuk selama 25 detik, batas total 6 menit per file,
+// dan satu kali coba ulang otomatis.
+async function downloadAiBytes(url, expected, before, total) {
+  for (let percobaan = 0; percobaan < 2; percobaan++) {
+    const controller = new AbortController();
+    aiDownloadAbort = controller;
+    let stall = null, totalTimer = null;
+    try {
+      if (percobaan) aiWorking("aiRetrying", { percent: Math.round(before / total * 100) });
+      const resetStall = () => {
+        clearTimeout(stall);
+        stall = setTimeout(() => controller.abort(aiTimeoutError()), 25000);
+      };
+      totalTimer = setTimeout(() => controller.abort(aiTimeoutError()), 6 * 60000);
+      resetStall();
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok || !response.body) throw new Error("ai download");
+      const reader = response.body.getReader(), chunks = [];
+      let done = 0;
+      while (true) {
+        const { value, done: selesai } = await reader.read();
+        if (selesai) break;
+        if (aiCancelled) { const e = new Error("cancelled"); e.aiCancelled = true; throw e; }
+        chunks.push(value); done += value.byteLength; resetStall();
+        const semua = Math.min(total, before + done);
+        aiWorking("aiDownloading", {
+          percent: Math.min(99, Math.floor(semua / total * 100)),
+          done: Math.round(semua / 1048576), total: Math.round(total / 1048576),
+        });
+      }
+      if (expected && done !== expected) throw new Error("ai download incomplete");
+      const bytes = new Uint8Array(done); let pos = 0;
+      for (const c of chunks) { bytes.set(c, pos); pos += c.byteLength; }
+      return bytes;
+    } catch (e) {
+      if (aiCancelled || e?.aiCancelled) throw e;
+      if (percobaan === 1) {
+        if (e?.name === "AbortError" || e?.aiKey === "aiErrorTimeout") throw aiTimeoutError();
+        throw e;
+      }
+    } finally {
+      clearTimeout(stall); clearTimeout(totalTimer);
+      if (aiDownloadAbort === controller) aiDownloadAbort = null;
+    }
+  }
+}
+
 async function loadAiModel(kunci) {
   if (aiSessions[kunci]) return aiSessions[kunci];
   const model = AI_MODELS[kunci];
   try {
-    const ort = await import("./ai/ort.bundle.min.mjs");
-    ort.env.wasm.wasmPaths = new URL("ai/", document.baseURI).href;
+    const wasmSize = 23824254, mjsSize = 49998;
+    const total = (aiEngineFiles ? 0 : wasmSize + mjsSize) + model.size;
+    let before = 0;
+    if (!aiEngineFiles) {
+      const wasm = await downloadAiBytes("ai/ort-wasm-simd-threaded.jsep.wasm", wasmSize, before, total);
+      before += wasmSize;
+      const mjs = await downloadAiBytes("ai/ort-wasm-simd-threaded.jsep.mjs", mjsSize, before, total);
+      before += mjsSize;
+      aiEngineFiles = {
+        wasm: URL.createObjectURL(new Blob([wasm], { type: "application/wasm" })),
+        mjs: URL.createObjectURL(new Blob([mjs], { type: "text/javascript" })),
+      };
+    }
+    const bytes = await downloadAiBytes(model.file, model.size, before, total);
+    aiWorking("aiPreparing", { percent: 100 });
+    const ort = await withAiTimeout(import("./ai/ort.bundle.min.mjs"), 60000);
+    ort.env.wasm.wasmPaths = aiEngineFiles;
     ort.env.wasm.numThreads = 1;
     ort.env.logLevel = "error";
-    const respons = await fetch(model.file);
-    if (!respons.ok) throw new Error("model download");
-    const bytes = new Uint8Array(await respons.arrayBuffer());
     if (crypto?.subtle) {
       const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
         .map((b) => b.toString(16).padStart(2, "0")).join("");
       if (hash !== model.sha256) throw new Error("model hash");
     }
     const providers = [];
-    if (navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null)) providers.push("webgpu");
+    if (navigator.gpu && await withAiTimeout(navigator.gpu.requestAdapter().catch(() => null), 10000).catch(() => null)) providers.push("webgpu");
     providers.push("wasm");
     let terakhir = null;
     for (const provider of providers) {
       try {
-        const session = await ort.InferenceSession.create(bytes.slice(), {
+        // Bagian gambar yang menggantung tidak boleh menahan halaman:
+        // sesudah 45 detik jatuh ke tenaga utama, yang batasnya 90 detik.
+        const batas = provider === "webgpu" ? 45000 : 90000;
+        const session = await withAiTimeout(ort.InferenceSession.create(bytes.slice(), {
           executionProviders: [provider], graphOptimizationLevel: "all",
-        });
+        }), batas);
         const nama = session.inputNames[0];
-        // Tes kecil dulu: kartu grafis yang mengaku bisa tetapi gagal jalan
-        // harus jatuh ke prosesor sebelum video pengguna disentuh.
-        const tes = await session.run({ [nama]: new ort.Tensor("float32", new Float32Array(3 * 32 * 32), [1, 3, 32, 32]) });
+        const tes = await withAiTimeout(session.run({ [nama]: new ort.Tensor("float32", new Float32Array(3 * 32 * 32), [1, 3, 32, 32]) }), batas);
         const hasil = tes[session.outputNames[0]];
         if (!hasil || hasil.dims[2] !== 32 * model.scale) throw new Error("model test");
         aiSessions[kunci] = { ort, session, provider, model };
@@ -854,7 +929,7 @@ async function loadAiModel(kunci) {
     }
     throw terakhir || new Error("model");
   } catch (e) {
-    e.aiKey = "aiErrorModel";
+    if (!e.aiKey && !e.aiCancelled) e.aiKey = "aiErrorModel";
     throw e;
   }
 }
@@ -1040,6 +1115,7 @@ async function handleAi(file) {
   const pilihan = document.querySelector("input[name=aiUkuran]:checked").value;
   aiBusy = true;
   aiCancelled = false;
+  lastAiFile = file;
   aiWorking("aiReading");
   try {
     if (foto) await handleAiPhoto(file, kunci, pilihan, performance.now());
@@ -1057,7 +1133,12 @@ $("dropAi").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") $("file
 $("fileAi").onchange = (e) => handleAi(e.target.files[0]);
 $("aiAgain").onclick = resetAi;
 $("aiRetry").onclick = resetAi;
-$("aiCancel").onclick = () => { aiCancelled = true; if (aiConversion) aiConversion.cancel(); };
+$("aiTryAgain").onclick = () => { if (lastAiFile) handleAi(lastAiFile); };
+$("aiCancel").onclick = () => {
+  aiCancelled = true;
+  if (aiDownloadAbort) aiDownloadAbort.abort();
+  if (aiConversion) aiConversion.cancel();
+};
 
 
 applyLanguage(language, false);
