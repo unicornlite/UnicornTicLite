@@ -1,0 +1,6 @@
+core/target/
+deploy.py
+extension/
+.env
+.env.*
+*.zip
