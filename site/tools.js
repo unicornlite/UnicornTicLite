@@ -16,7 +16,7 @@ let compareState = null;
 const TOOL_TITLES = {
   check: ["toolCheckTitle", "toolCheckText"], cover: ["toolCoverTitle", "toolCoverText"],
   resize: ["toolResizeTitle", "toolResizeText"], trim: ["toolTrimTitle", "toolTrimText"],
-  sound: ["toolSoundTitle", "toolSoundText"], caption: ["toolCaptionTitle", "toolCaptionText"],
+  sound: ["toolSoundTitle", "toolSoundText"], whatsapp: ["toolWhatsappTitle", "toolWhatsappText"], caption: ["toolCaptionTitle", "toolCaptionText"],
 };
 
 function toolError(key, values = {}) {
@@ -265,6 +265,23 @@ $("soundMake").onclick = async () => {
   };
   convertTool({ suffix: "-suara-jernih", audio: { codec: "aac", quality: mb2.QUALITY_HIGH,
     forceTranscode: true, process } });
+};
+
+$("whatsappMake").onclick = async () => {
+  if (!toolInfo) return toolError("toolNeedVideo");
+  if (toolInfo.duration > 60.5) return toolError("whatsappTooLong", { detik: toolInfo.duration });
+  const mb2 = await import("./mediabunny.min.mjs");
+  const besar = toolInfo.duration <= 30 && Math.max(toolInfo.width, toolInfo.height) >= 1280;
+  const width = besar ? 1080 : 720, height = besar ? 1920 : 1280;
+  const suara = toolInfo.hasAudio ? 128000 : 0;
+  const laju = Math.max(700000, Math.min(8000000,
+    Math.floor(14500000 * 8 / Math.max(1, toolInfo.duration)) - suara - 50000));
+  convertTool({ suffix: "-status-whatsapp", width, height, copy: false,
+    video: { width, height, fit: "cover", forceTranscode: true,
+      quality: new mb2.Quality({ bitrate: laju, bitrateMode: "constant" }),
+      ...(toolInfo.fps && toolInfo.fps > 30.5 ? { frameRate: 30 } : {}) },
+    ...(toolInfo.hasAudio ? { audio: { codec: "aac", forceTranscode: true,
+      quality: new mb2.Quality({ bitrate: 128000, bitrateMode: "constant" }) } } : {}) });
 };
 
 $("coverGet").onclick = async () => {

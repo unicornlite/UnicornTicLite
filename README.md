@@ -53,7 +53,7 @@ Ditunda atas keputusan pengguna. Tidak ada tombol AI di web saat ini.
 
 Cek video sebelum upload, buat cover dari beberapa gambar video, ubah ke
 9:16 dengan potong tengah atau latar buram, potong awal dan akhir, jernihkan
-suara secara sederhana, dan buat pilihan caption serta hashtag dari topik yang
+suara secara sederhana, buat Status WhatsApp tegak paling lama 60 detik dengan ukuran dijaga di bawah sekitar 16 MB, dan buat pilihan caption serta hashtag dari topik yang
 ditulis pengguna. Video diproses di perangkat pengguna. Caption tidak menonton
 isi video. Bila Chrome tidak bisa menulis suara AAC, penolong resmi
 @mediabunny/aac-encoder 1.66.7 dimuat saat dibutuhkan; lisensinya ada di

@@ -377,6 +377,11 @@
       aiRetrying: "Unduhan tersendat. Mencoba sekali lagi...",
       aiErrorTimeout: "Unduhan atau penyiapan AI terlalu lama, jadi dihentikan. Periksa internet, lalu tekan Coba Lagi. Pilihan Cepat lebih ringan.",
       tryAgain: "Coba Lagi",
+      toolWhatsapp: "Status WhatsApp",
+      toolWhatsappTitle: "Status WhatsApp",
+      toolWhatsappText: "Buat video tegak paling lama 60 detik, dengan suara dan ukuran dijaga di bawah sekitar 16 MB. Hasilnya dibuat supaya tidak terlalu rusak saat masuk WhatsApp, tetapi WhatsApp tetap bisa mengecilkan kualitasnya.",
+      whatsappMake: "Buat Status WhatsApp",
+      whatsappTooLong: "Video ini {value} detik. Status WhatsApp di alat ini paling lama 60 detik. Potong dulu dengan alat Potong Video, lalu coba lagi.",
     },
     en: {
       documentTitle: "UnicornTicLite | Video Preparation and TikTok Analytics",
@@ -750,6 +755,11 @@
       aiRetrying: "The download stalled. Trying once more...",
       aiErrorTimeout: "Downloading or preparing the AI took too long, so it was stopped. Check your internet, then press Try Again. Fast is the lighter choice.",
       tryAgain: "Try Again",
+      toolWhatsapp: "WhatsApp Status",
+      toolWhatsappTitle: "WhatsApp Status",
+      toolWhatsappText: "Make an upright video up to 60 seconds, with sound and the size kept below about 16 MB. It is made so it does not lose too much quality in WhatsApp, but WhatsApp may still reduce its quality.",
+      whatsappMake: "Make WhatsApp Status",
+      whatsappTooLong: "This video is {value} seconds long. WhatsApp Status in this tool is limited to 60 seconds. Trim it first with Trim Video, then try again.",
     }
   };
 });
