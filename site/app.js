@@ -133,6 +133,8 @@ $("drop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") $("file")
 $("file").onchange = (e) => handle(e.target.files[0]);
 $("again").onclick = reset;
 $("retry").onclick = reset;
+document.querySelectorAll(".studioLink").forEach((b) => b.onclick = () =>
+  window.open("https://www.tiktok.com/tiktokstudio/upload?from=upload", "_blank", "noopener"));
 for (const ev of ["dragover", "dragleave", "drop"]) {
   document.addEventListener(ev, (e) => {
     e.preventDefault();
