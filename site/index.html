@@ -275,6 +275,9 @@
   #skBottom > b { grid-column:1 / -1; }
   sakuga-notify-stack { display:block; width:100% !important; max-width:none; }
   .row { align-items:center; gap:14px; }
+  a.studioLink { color:var(--sk-ink); font-weight:700; text-decoration:underline;
+    text-decoration-color:var(--sk-acc); text-decoration-thickness:2px; text-underline-offset:4px; }
+  a.studioLink:hover { color:var(--sk-acc); }
   #skStar, #skRating { margin:18px 0 4px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
   @media (max-width:560px) {
     main { padding:20px 16px 42px; }
@@ -327,7 +330,7 @@
       <div class="status" data-i18n="resultTitle"></div>
       <dl id="meta"></dl>
       <div class="row"><a id="download" class="btn" href="#" data-i18n="download"></a>
-      <sakuga-button class="studioLink" type="button" data-i18n="openStudio"></sakuga-button>
+      <a class="studioLink" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener" data-i18n="openStudio"></a>
       <sakuga-button id="again" class="ghost" type="button" data-i18n="anotherFile" variant="secondary"></sakuga-button></div>
       <div id="skStar"></div>
     </div>
@@ -341,7 +344,7 @@
         <li data-i18n="how2"></li>
         <li data-i18n-html="how3"></li>
       </ol>
-      <div class="row"><sakuga-button class="studioLink" type="button" data-i18n="openStudio"></sakuga-button></div>
+      <div class="row"><a class="studioLink" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener" data-i18n="openStudio"></a></div>
     </section>
     <section class="note">
       <h2 data-i18n="expectTitle"></h2>
