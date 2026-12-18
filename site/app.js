@@ -504,6 +504,7 @@ const ENH_MAX_DETIK = 60;
 let enhanceState = null;
 let enhanceConversion = null;
 let enhanceBlobUrl = null;
+let enhanceOriginalUrl = null;
 
 const ENH_PRESET = {
   jernih: { denoise: 0.35, sharpen: 0.7, lift: 0, contrast: 1.05, saturation: 1.07, nama: "modeClearName" },
@@ -515,7 +516,14 @@ function showEnhance(id) {
   for (const x of ["jernihWorking", "jernihResult", "jernihFail"]) $(x).classList.toggle("hidden", x !== id);
   $("dropJernih").classList.toggle("hidden", !!id);
 }
-function resetEnhance() { enhanceState = null; showEnhance(null); $("fileJernih").value = ""; }
+function resetEnhance() {
+  pauseCompare();
+  for (const v of [$("jernihBefore"), $("jernihPreview")]) { v.removeAttribute("src"); v.load(); }
+  if (enhanceBlobUrl) URL.revokeObjectURL(enhanceBlobUrl);
+  if (enhanceOriginalUrl) URL.revokeObjectURL(enhanceOriginalUrl);
+  enhanceBlobUrl = null; enhanceOriginalUrl = null;
+  enhanceState = null; showEnhance(null); $("fileJernih").value = "";
+}
 function failEnhance(key, values) {
   enhanceState = { type: "error", key, values };
   renderEnhanceState();
@@ -555,7 +563,113 @@ function renderEnhanceState() {
     item.append(term, detail); meta.append(item);
   }
   showEnhance("jernihResult");
+  updateCompareButtons();
 }
+
+
+// --- Perbandingan sebelum dan sesudah ---
+// Kiri video asli, kanan hasil jernih, satu garis geser di tengah. Video
+// hasil yang memegang suara dan waktu; video asli dibisukan dan mengikuti,
+// supaya putar, jeda, geser waktu, dan ulang selalu bareng.
+const jernihStage = $("jernihCompare");
+const jernihBefore = $("jernihBefore");
+const jernihAfter = $("jernihPreview");
+let compareDragging = false;
+let compareScrubbing = false;
+
+function setPisah(persen) {
+  const nilai = Math.min(100, Math.max(0, persen));
+  jernihStage.style.setProperty("--pisah", nilai + "%");
+  $("jernihDivider").setAttribute("aria-valuenow", String(Math.round(nilai)));
+}
+function pisahDariPointer(e) {
+  const kotak = jernihStage.getBoundingClientRect();
+  if (kotak.width) setPisah((e.clientX - kotak.left) / kotak.width * 100);
+}
+jernihStage.addEventListener("pointerdown", (e) => {
+  compareDragging = true;
+  try { jernihStage.setPointerCapture(e.pointerId); } catch { /* Sentuhan tetap bisa digeser tanpa tangkapan. */ }
+  pisahDariPointer(e);
+});
+jernihStage.addEventListener("pointermove", (e) => { if (compareDragging) pisahDariPointer(e); });
+for (const ev of ["pointerup", "pointercancel"]) {
+  jernihStage.addEventListener(ev, () => { compareDragging = false; });
+}
+$("jernihDivider").addEventListener("keydown", (e) => {
+  const sekarang = parseFloat(jernihStage.style.getPropertyValue("--pisah")) || 50;
+  const langkah = e.shiftKey ? 10 : 2;
+  if (e.key === "ArrowLeft") setPisah(sekarang - langkah);
+  else if (e.key === "ArrowRight") setPisah(sekarang + langkah);
+  else if (e.key === "Home") setPisah(0);
+  else if (e.key === "End") setPisah(100);
+  else return;
+  e.preventDefault();
+});
+
+function formatWaktu(detik) {
+  if (!Number.isFinite(detik) || detik < 0) detik = 0;
+  const m = Math.floor(detik / 60), d = Math.floor(detik % 60);
+  return m + ":" + String(d).padStart(2, "0");
+}
+function updateCompareButtons() {
+  $("jernihPlay").textContent = t(jernihAfter.paused || jernihAfter.ended ? "comparePlay" : "comparePause");
+  $("jernihMute").textContent = t(jernihAfter.muted ? "compareSound" : "compareMute");
+  $("jernihTime").textContent = formatWaktu(jernihAfter.currentTime) + " / " + formatWaktu(jernihAfter.duration);
+}
+function syncBefore(paksa) {
+  if (!jernihBefore.duration || !jernihAfter.duration) return;
+  const tujuan = Math.min(jernihAfter.currentTime, jernihBefore.duration);
+  if (paksa || Math.abs(jernihBefore.currentTime - tujuan) > 0.25) jernihBefore.currentTime = tujuan;
+}
+function playCompare() {
+  if (jernihAfter.ended) { jernihAfter.currentTime = 0; jernihBefore.currentTime = 0; }
+  syncBefore(true);
+  jernihBefore.play().catch(() => {});
+  jernihAfter.play().catch(() => {});
+}
+function pauseCompare() { jernihAfter.pause(); jernihBefore.pause(); updateCompareButtons(); }
+
+$("jernihPlay").onclick = () => { if (jernihAfter.paused || jernihAfter.ended) playCompare(); else pauseCompare(); };
+$("jernihRestart").onclick = () => { jernihAfter.currentTime = 0; jernihBefore.currentTime = 0; playCompare(); };
+$("jernihMute").onclick = () => { jernihAfter.muted = !jernihAfter.muted; updateCompareButtons(); };
+$("jernihFull").onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (jernihStage.requestFullscreen) jernihStage.requestFullscreen().catch(() => {});
+};
+$("jernihSeek").addEventListener("input", (e) => {
+  compareScrubbing = true;
+  const tujuan = parseFloat(e.target.value) || 0;
+  jernihAfter.currentTime = tujuan;
+  if (jernihBefore.duration) jernihBefore.currentTime = Math.min(tujuan, jernihBefore.duration);
+  updateCompareButtons();
+});
+$("jernihSeek").addEventListener("change", () => {
+  compareScrubbing = false;
+  syncBefore(true);
+  if (!jernihAfter.paused) jernihBefore.play().catch(() => {});
+});
+jernihAfter.addEventListener("loadedmetadata", () => {
+  $("jernihSeek").max = jernihAfter.duration || 0;
+  updateCompareButtons();
+});
+jernihAfter.addEventListener("play", () => { syncBefore(true); jernihBefore.play().catch(() => {}); updateCompareButtons(); });
+jernihAfter.addEventListener("pause", () => { jernihBefore.pause(); updateCompareButtons(); });
+jernihAfter.addEventListener("seeking", () => syncBefore(true));
+jernihAfter.addEventListener("ratechange", () => { jernihBefore.playbackRate = jernihAfter.playbackRate; });
+jernihAfter.addEventListener("ended", () => {
+  jernihBefore.pause();
+  if (jernihBefore.duration) jernihBefore.currentTime = Math.min(jernihAfter.currentTime, jernihBefore.duration);
+  updateCompareButtons();
+});
+jernihAfter.addEventListener("timeupdate", () => {
+  if (!compareScrubbing) $("jernihSeek").value = jernihAfter.currentTime;
+  if (!jernihAfter.paused) syncBefore(false);
+  updateCompareButtons();
+});
+jernihBefore.addEventListener("loadedmetadata", () => $("jernihBeforeFail").classList.add("hidden"));
+jernihBefore.addEventListener("error", () => $("jernihBeforeFail").classList.remove("hidden"), true);
+setPisah(50);
+updateCompareButtons();
 
 // Ukuran hasil: sisi pendek mengikuti pilihan, sisi panjang dibatasi supaya
 // HP tidak kewalahan, dan kedua sisi dibuat genap untuk MP4.
@@ -698,12 +812,24 @@ async function handleEnhance(file) {
     renderEnhanceState();
     await conversion.execute();
     if (!target.buffer || !target.buffer.byteLength) return failEnhance("enhanceErrorFailed");
+    pauseCompare();
     if (enhanceBlobUrl) URL.revokeObjectURL(enhanceBlobUrl);
+    if (enhanceOriginalUrl) URL.revokeObjectURL(enhanceOriginalUrl);
     enhanceBlobUrl = URL.createObjectURL(new Blob([target.buffer], { type: "video/mp4" }));
+    enhanceOriginalUrl = URL.createObjectURL(file);
     const a = $("jernihDownload");
     a.href = enhanceBlobUrl;
     a.download = (file.name || "video").replace(/\.(mp4|mov)$/i, "") + "-unicornticlite-jernih.mp4";
-    $("jernihPreview").src = enhanceBlobUrl;
+    jernihStage.style.setProperty("--rasio", String(dims.width / dims.height));
+    jernihStage.style.setProperty("--rasioA", dims.width + " / " + dims.height);
+    setPisah(50);
+    $("jernihSeek").value = 0;
+    $("jernihBeforeFail").classList.add("hidden");
+    jernihBefore.muted = true;
+    jernihBefore.src = enhanceOriginalUrl;
+    jernihAfter.src = enhanceBlobUrl;
+    jernihAfter.muted = false;
+    updateCompareButtons();
     enhanceState = {
       type: "result", mode, width: dims.width, height: dims.height,
       fps: fpsAsli ? Math.min(fpsAsli, 60) : null, duration,
